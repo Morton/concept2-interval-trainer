@@ -1,32 +1,31 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from "react";
 
 // Base Concept2 PM5 UUID base
-const BASE_UUID = '-43E5-11E4-916C-0800200C9A66';
+const BASE_UUID = "-43E5-11E4-916C-0800200C9A66";
 
 // Compose full UUID from 16-bit portion + base UUID
 const c2Uuid = (shortUuidHex) => `CE06${shortUuidHex}${BASE_UUID}`.toLocaleLowerCase();
 
 // UUIDs
-const FITNESS_MACHINE_SERVICE_UUID = '00001826-0000-1000-8000-00805f9b34fb';
-const PM_CONTROL_SERVICE_UUID = c2Uuid('0020');
-const DEVICE_INFO_SERVICE_UUID = c2Uuid('0010');
-const HEART_RATE_SERVICE_UUID = c2Uuid('0040');
+const FITNESS_MACHINE_SERVICE_UUID = "00001826-0000-1000-8000-00805f9b34fb";
+const PM_CONTROL_SERVICE_UUID = c2Uuid("0020");
+const DEVICE_INFO_SERVICE_UUID = c2Uuid("0010");
+const HEART_RATE_SERVICE_UUID = c2Uuid("0040");
 
-const PM_CONTROL_CHAR_RX_UUID = c2Uuid('0021');
-const PM_CONTROL_CHAR_TX_UUID = c2Uuid('0022');
+const PM_CONTROL_CHAR_RX_UUID = c2Uuid("0021");
+const PM_CONTROL_CHAR_TX_UUID = c2Uuid("0022");
 
-const PM_ROWING_SERVICE_UUID = c2Uuid('0030');
+const PM_ROWING_SERVICE_UUID = c2Uuid("0030");
 const CHARACTERISTICS_TO_MONITOR = {
-  generalStatus: c2Uuid('0031'),
-  additionalStatus1: c2Uuid('0032'),
-  additionalStatus2: c2Uuid('0033'),
-  strokeData: c2Uuid('0035'),               // already implemented
-  additionalStrokeData: c2Uuid('0036'),
-  splitIntervalData: c2Uuid('0037'),
-  additionalSplitIntervalData: c2Uuid('0038'),
-  endOfWorkoutSummary: c2Uuid('0039'),
+  generalStatus: c2Uuid("0031"),
+  additionalStatus1: c2Uuid("0032"),
+  additionalStatus2: c2Uuid("0033"),
+  strokeData: c2Uuid("0035"), // already implemented
+  additionalStrokeData: c2Uuid("0036"),
+  splitIntervalData: c2Uuid("0037"),
+  additionalSplitIntervalData: c2Uuid("0038"),
+  endOfWorkoutSummary: c2Uuid("0039"),
 };
-
 
 const FRAME_START_FLAG_STANDARD = 0xf1;
 const FRAME_STOP_FLAG = 0xf2;
@@ -100,7 +99,8 @@ function parseGeneralStatus(data) {
 }
 
 function parseAdditionalStatus1(data) {
-  if (data.length < 19) return null;
+  // console.log("Parsing additional status 1 data:", data.length);
+  // if (data.length < 19) return null;
   return {
     elapsedTimeSec: parseUInt24LE(data, 0) / 100,
     speedMS: parseUInt16LE(data, 3) / 1000,
@@ -116,6 +116,7 @@ function parseAdditionalStatus1(data) {
 }
 
 function parseAdditionalStatus2(data) {
+  // console.log("Parsing additional status 2 data:", data.length);
   if (data.length < 18) return null;
   return {
     elapsedTimeSec: parseUInt24LE(data, 0) / 100,
@@ -146,7 +147,7 @@ function parseStrokeData(data) {
 }
 
 function parseAdditionalStrokeData(data) {
-  if (data.length < 17) return null;
+  // if (data.length < 17) return null;
 
   return {
     elapsedTimeSec: parseUInt24LE(data, 0) / 100,
@@ -227,7 +228,7 @@ export function useConcept2Bluetooth() {
   const characteristicRefs = useRef({}); // hold all subscribed characteristics to allow cleanup
 
   const onDisconnected = useCallback(() => {
-    console.log('Disconnected from Concept2 PM5', new Error().stack);
+    console.log("Disconnected from Concept2 PM5", new Error().stack);
     setConnected(false);
     setDevice(null);
     setServer(null);
@@ -237,7 +238,7 @@ export function useConcept2Bluetooth() {
 
     for (const subChar of Object.values(characteristicRefs.current)) {
       try {
-        subChar.removeEventListener('characteristicvaluechanged', subChar._listener);
+        subChar.removeEventListener("characteristicvaluechanged", subChar._listener);
         subChar.stopNotifications?.();
       } catch {}
     }
@@ -249,18 +250,22 @@ export function useConcept2Bluetooth() {
       const u8 = new Uint8Array(event.target.value.buffer);
       const parsed = parser(u8);
       if (parsed) {
-        setRowData((old) => ({ ...old, [key]: parsed }));
+        if (parsed) {
+          setRowData((old) => ({ ...old, [key]: parsed }));
+        } else {
+          console.warn(`Parser returned null for ${key}`, u8);
+        }
       }
     };
     characteristicRefs.current[key] = characteristic;
     characteristic._listener = listener;
-    characteristic.addEventListener('characteristicvaluechanged', listener);
+    characteristic.addEventListener("characteristicvaluechanged", listener);
     characteristic.startNotifications();
   };
 
   const connect = useCallback(async () => {
     if (!navigator.bluetooth) {
-      alert('Web Bluetooth API not available');
+      alert("Web Bluetooth API not available");
       return;
     }
     try {
@@ -275,11 +280,11 @@ export function useConcept2Bluetooth() {
         ],
       });
 
-      device.addEventListener('gattserverdisconnected', onDisconnected);
+      device.addEventListener("gattserverdisconnected", onDisconnected);
 
       const server = await device.gatt.connect();
 
-      console.log('Waiting for services to stabilize...');
+      console.log("Waiting for services to stabilize...");
       await new Promise((res) => setTimeout(res, 1000));
 
       // Control service and characteristics
@@ -287,29 +292,26 @@ export function useConcept2Bluetooth() {
       const controlCharRx = await controlService.getCharacteristic(PM_CONTROL_CHAR_RX_UUID);
       const controlCharTx = await controlService.getCharacteristic(PM_CONTROL_CHAR_TX_UUID);
       await controlCharTx.startNotifications();
-      controlCharTx.addEventListener('characteristicvaluechanged', (event) => {
+      controlCharTx.addEventListener("characteristicvaluechanged", (event) => {
         const rawBytes = new Uint8Array(event.target.value.buffer);
-        if (
-          rawBytes[0] !== FRAME_START_FLAG_STANDARD ||
-          rawBytes[rawBytes.length - 1] !== FRAME_STOP_FLAG
-        ) {
-          console.warn('Invalid frame (missing start/stop)');
+        if (rawBytes[0] !== FRAME_START_FLAG_STANDARD || rawBytes[rawBytes.length - 1] !== FRAME_STOP_FLAG) {
+          console.warn("Invalid frame (missing start/stop)");
           return;
         }
 
         const stuffedContent = rawBytes.slice(1, rawBytes.length - 1);
         const frameContent = unstuffData(stuffedContent);
         if (frameContent.length < 2) {
-          console.warn('Frame too short');
+          console.warn("Frame too short");
           return;
         }
         const checksum = frameContent[frameContent.length - 1];
         const payload = frameContent.slice(0, frameContent.length - 1);
         if (computeChecksum(payload) !== checksum) {
-          console.warn('Checksum mismatch');
+          console.warn("Checksum mismatch");
           return;
         }
-        console.log('CSAFE Response:', payload); // TODO: parse if needed
+        console.log("CSAFE Response:", payload); // TODO: parse if needed
       });
 
       controlCharRxRef.current = controlCharRx;
@@ -332,30 +334,31 @@ export function useConcept2Bluetooth() {
       setDevice(device);
       setServer(server);
       setConnected(true);
-      console.log('Connected to Concept2 PM5:', device.name);
+      console.log("Connected to Concept2 PM5:", device.name);
     } catch (error) {
-      console.error('Connect error:', error);
+      console.error("Connect error:", error);
       onDisconnected();
     }
   }, [onDisconnected]);
 
   const getParserForKey = (key) => {
+    console.log("Getting parser for key:", key);
     switch (key) {
-      case 'generalStatus':
+      case "generalStatus":
         return parseGeneralStatus;
-      case 'additionalStatus1':
+      case "additionalStatus1":
         return parseAdditionalStatus1;
-      case 'additionalStatus2':
+      case "additionalStatus2":
         return parseAdditionalStatus2;
-      case 'strokeData':
+      case "strokeData":
         return parseStrokeData;
-      case 'additionalStrokeData':
+      case "additionalStrokeData":
         return parseAdditionalStrokeData;
-      case 'splitIntervalData':
+      case "splitIntervalData":
         return parseSplitIntervalData;
-      case 'additionalSplitIntervalData':
+      case "additionalSplitIntervalData":
         return parseAdditionalSplitIntervalData;
-      case 'endOfWorkoutSummary':
+      case "endOfWorkoutSummary":
         return parseEndOfWorkoutSummary;
       default:
         return () => null;
@@ -363,7 +366,7 @@ export function useConcept2Bluetooth() {
   };
 
   const sendCsafeCommand = useCallback(async (commandBytes) => {
-    if (!controlCharRxRef.current) throw new Error('Not connected to control Rx characteristic');
+    if (!controlCharRxRef.current) throw new Error("Not connected to control Rx characteristic");
     const frame = createCsafeFrame(commandBytes);
     await controlCharRxRef.current.writeValue(frame);
   }, []);

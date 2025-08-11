@@ -1,6 +1,23 @@
 import React from "react";
 import { useConcept2Bluetooth } from "./useConcept2Rower";
 
+function DisplayWattageAndStrokeRate({ rowData }) {
+  if (!rowData || !rowData.additionalStatus1 || !rowData.additionalStrokeData) {
+    return <p>Waiting for data...</p>;
+  }
+
+  const watts = rowData.additionalStrokeData.strokePowerWatt || 0;
+  const strokesPerMinute = rowData.additionalStatus1.strokeRateSPM || 0;
+  const strokesPerSecond = (strokesPerMinute / 60).toFixed(2);
+
+  return (
+    <div>
+      <p>Wattage: {watts} W</p>
+      <p>Stroke Rate: {strokesPerSecond} strokes/s ({strokesPerMinute} strokes/min)</p>
+    </div>
+  );
+}
+
 export default function Concept2Monitor() {
   const { connected, connect, disconnect, rowData, sendCsafeCommand } = useConcept2Bluetooth();
 
@@ -18,40 +35,6 @@ export default function Concept2Monitor() {
   }, [connected, sendCsafeCommand]);
   */
 
-  const data = {
-    generalStatus: {
-      elapsedTimeSec: 133.51,
-      distanceM: 282.9,
-      workoutType: 1,
-      intervalType: 1,
-      workoutState: 1,
-      rowingState: 0,
-      strokeState: 0,
-      totalWorkDistance: 0,
-    },
-    additionalStatus2: {
-      elapsedTimeSec: 133.51,
-      intervalCount: 0,
-      totalCalories: 27,
-      splitAvgPaceSecPer500m: 0.14,
-      splitAvgPowerWatt: 23597,
-      splitAvgCaloriesPerHr: 27,
-      lastSplitTimeSec: 1.4,
-      lastSplitDistanceM: 1769472,
-    },
-    strokeData: {
-      elapsedTimeSec: 127.64,
-      distanceM: 269.3,
-      driveLengthM: 0.88,
-      driveTimeSec: 0.73,
-      strokeRecoveryTimeSec: 0.95,
-      strokeDistanceM: 5.35,
-      peakDriveForceLbs: 43.9,
-      avgDriveForceLbs: 26.9,
-      strokeCount: 1317,
-    },
-  };
-
   return (
     <div>
       <h1>Concept2 PM5 MonitorXX</h1>
@@ -62,6 +45,7 @@ export default function Concept2Monitor() {
         <>
           <button onClick={disconnect}>Disconnect</button>
           <h2>Row Data:</h2>
+          <DisplayWattageAndStrokeRate rowData={rowData} />
           {rowData ? <pre>{JSON.stringify(rowData, null, 2)}</pre> : <p>Waiting for stroke data...</p>}
         </>
       ) : (
