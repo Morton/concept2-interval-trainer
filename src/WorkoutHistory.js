@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { exportWorkouts } from './utils/exportData';
 
 function WorkoutHistory({ history, stats, onDelete, onClear }) {
   const [expandedWorkout, setExpandedWorkout] = useState(null);
@@ -25,6 +26,10 @@ function WorkoutHistory({ history, stats, onDelete, onClear }) {
     setExpandedWorkout(expandedWorkout === workoutId ? null : workoutId);
   };
 
+  const handleExport = (format) => {
+    exportWorkouts(history, format);
+  };
+
   if (!history || history.length === 0) {
     return (
       <div style={styles.emptyState}>
@@ -38,9 +43,14 @@ function WorkoutHistory({ history, stats, onDelete, onClear }) {
       <div style={styles.header}>
         <h2>Workout History</h2>
         {history.length > 0 && (
-          <button onClick={onClear} style={styles.clearButton}>
-            Clear History
-          </button>
+          <div style={styles.headerActions}>
+            <button onClick={() => handleExport('csv')} style={styles.exportButton}>
+              Export CSV
+            </button>
+            <button onClick={onClear} style={styles.clearButton}>
+              Clear History
+            </button>
+          </div>
         )}
       </div>
 
@@ -161,6 +171,19 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: '20px'
+  },
+  headerActions: {
+    display: 'flex',
+    gap: '10px'
+  },
+  exportButton: {
+    padding: '8px 16px',
+    backgroundColor: '#28a745',
+    color: 'white',
+    border: 'none',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    fontSize: '14px'
   },
   clearButton: {
     padding: '8px 16px',
