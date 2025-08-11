@@ -4,6 +4,9 @@ import IntervalConfig from "./IntervalConfig";
 import IntervalDisplay from "./IntervalDisplay";
 import { useIntervalTimer, WORKOUT_STATES } from "./useIntervalTimer";
 import { useAudioAlerts } from "./useAudioAlerts";
+import { useWorkoutHistory } from "./useWorkoutHistory";
+import WorkoutSummary from "./WorkoutSummary";
+import WorkoutHistory from "./WorkoutHistory";
 
 function DisplayWattageAndStrokeRate({ rowData, targetPower, targetStrokeRate }) {
   if (!rowData || !rowData.additionalStatus1 || !rowData.additionalStrokeData) {
@@ -79,9 +82,12 @@ export default function Concept2Monitor() {
   const { connected, connect, disconnect, rowData, sendCsafeCommand } = useConcept2Bluetooth();
   const [workoutConfig, setWorkoutConfig] = useState(null);
   const [showConfig, setShowConfig] = useState(true);
+  const [showHistory, setShowHistory] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
   
   const timer = useIntervalTimer(workoutConfig);
   useAudioAlerts(timer.state, timer.timeRemaining);
+  const workoutHistory = useWorkoutHistory();
 
   useEffect(() => {
     if (timer.state === WORKOUT_STATES.WORK && rowData) {
@@ -95,6 +101,12 @@ export default function Concept2Monitor() {
     }
   }, [timer.state, rowData]);
 
+  useEffect(() => {
+    if (timer.state === WORKOUT_STATES.COMPLETE) {
+      setShowSummary(true);
+    }
+  }, [timer.state]);
+
   const handleStartWorkout = (config) => {
     setWorkoutConfig(config);
     setShowConfig(false);
@@ -104,7 +116,27 @@ export default function Concept2Monitor() {
   const handleStopWorkout = () => {
     timer.stopWorkout();
     setShowConfig(true);
+    setShowSummary(false);
     setWorkoutConfig(null);
+  };
+
+  const handleSaveWorkout = (workoutData) => {
+    workoutHistory.saveWorkout({
+      ...workoutData,
+      totalTime: timer.totalElapsed,
+      totalDistance: rowData?.generalStatus?.distanceM || 0
+    });
+    setShowSummary(false);
+    setShowConfig(true);
+    setWorkoutConfig(null);
+    timer.stopWorkout();
+  };
+
+  const handleDiscardWorkout = () => {
+    setShowSummary(false);
+    setShowConfig(true);
+    setWorkoutConfig(null);
+    timer.stopWorkout();
   };
 
   return (
@@ -129,7 +161,37 @@ export default function Concept2Monitor() {
         )}
       </div>
 
-      {showConfig && !timer.isActive ? (
+      <div style={styles.navigation}>
+        <button 
+          onClick={() => { setShowHistory(false); setShowConfig(true); }}
+          style={{ ...styles.navButton, ...(showConfig && !showHistory ? styles.activeNavButton : {}) }}
+        >
+          Workout
+        </button>
+        <button 
+          onClick={() => { setShowHistory(true); setShowConfig(false); }}
+          style={{ ...styles.navButton, ...(showHistory ? styles.activeNavButton : {}) }}
+        >
+          History ({workoutHistory.history.length})
+        </button>
+      </div>
+
+      {showHistory ? (
+        <WorkoutHistory 
+          history={workoutHistory.history}
+          stats={workoutHistory.getStats()}
+          onDelete={workoutHistory.deleteWorkout}
+          onClear={workoutHistory.clearHistory}
+        />
+      ) : showSummary ? (
+        <WorkoutSummary 
+          workoutData={{ totalElapsed: timer.totalElapsed }}
+          intervalData={timer.intervalData}
+          config={workoutConfig}
+          onSave={handleSaveWorkout}
+          onDiscard={handleDiscardWorkout}
+        />
+      ) : showConfig && !timer.isActive ? (
         <IntervalConfig onStartWorkout={handleStartWorkout} connected={connected} />
       ) : (
         <>
@@ -187,6 +249,24 @@ const styles = {
     padding: '10px',
     backgroundColor: '#f8f9fa',
     borderRadius: '8px'
+  },
+  navigation: {
+    display: 'flex',
+    gap: '10px',
+    marginBottom: '20px'
+  },
+  navButton: {
+    padding: '10px 20px',
+    backgroundColor: '#f8f9fa',
+    border: '1px solid #dee2e6',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    fontSize: '16px'
+  },
+  activeNavButton: {
+    backgroundColor: '#007bff',
+    color: 'white',
+    borderColor: '#007bff'
   },
   connectedText: {
     color: '#28a745',
