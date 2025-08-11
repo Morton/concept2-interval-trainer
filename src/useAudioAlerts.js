@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { WORKOUT_STATES } from './useIntervalTimer';
 
 export function useAudioAlerts(state, timeRemaining) {
@@ -11,7 +11,7 @@ export function useAudioAlerts(state, timeRemaining) {
     }
   }, []);
 
-  const playBeep = (frequency = 800, duration = 200, volume = 0.3) => {
+  const playBeep = useCallback((frequency = 800, duration = 200, volume = 0.3) => {
     if (!audioContextRef.current) return;
     
     const oscillator = audioContextRef.current.createOscillator();
@@ -28,9 +28,9 @@ export function useAudioAlerts(state, timeRemaining) {
     
     oscillator.start(audioContextRef.current.currentTime);
     oscillator.stop(audioContextRef.current.currentTime + duration / 1000);
-  };
+  }, []);
 
-  const playTransitionSound = (newState) => {
+  const playTransitionSound = useCallback((newState) => {
     switch (newState) {
       case WORKOUT_STATES.WORK:
         playBeep(1000, 300, 0.4);
@@ -51,18 +51,18 @@ export function useAudioAlerts(state, timeRemaining) {
       default:
         break;
     }
-  };
+  }, [playBeep]);
 
-  const playCountdownBeep = () => {
+  const playCountdownBeep = useCallback(() => {
     playBeep(900, 100, 0.2);
-  };
+  }, [playBeep]);
 
   useEffect(() => {
     if (state !== previousStateRef.current && state !== WORKOUT_STATES.IDLE) {
       playTransitionSound(state);
     }
     previousStateRef.current = state;
-  }, [state]);
+  }, [state, playTransitionSound]);
 
   useEffect(() => {
     if (state === WORKOUT_STATES.COUNTDOWN && timeRemaining <= 3 && timeRemaining > 0) {
@@ -73,7 +73,7 @@ export function useAudioAlerts(state, timeRemaining) {
         timeRemaining <= 3 && timeRemaining > 0) {
       playCountdownBeep();
     }
-  }, [state, timeRemaining]);
+  }, [state, timeRemaining, playCountdownBeep]);
 
   return { playBeep };
 }

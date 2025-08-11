@@ -79,7 +79,7 @@ function formatPace(secondsPer500m) {
 }
 
 export default function Concept2Monitor() {
-  const { connected, connect, disconnect, rowData, sendCsafeCommand } = useConcept2Bluetooth();
+  const { connected, connect, disconnect, rowData } = useConcept2Bluetooth();
   const [workoutConfig, setWorkoutConfig] = useState(null);
   const [showConfig, setShowConfig] = useState(true);
   const [showHistory, setShowHistory] = useState(false);
@@ -99,7 +99,8 @@ export default function Concept2Monitor() {
       };
       timer.recordIntervalData(intervalMetrics);
     }
-  }, [timer.state, rowData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timer.state, timer.recordIntervalData, rowData]);
 
   useEffect(() => {
     if (timer.state === WORKOUT_STATES.COMPLETE) {

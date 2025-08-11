@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useCallback, useRef } from "react";
 
 // Base Concept2 PM5 UUID base
 const BASE_UUID = "-43E5-11E4-916C-0800200C9A66";
@@ -218,7 +218,6 @@ function parseEndOfWorkoutSummary(data) {
 
 export function useConcept2Bluetooth() {
   const [device, setDevice] = useState(null);
-  const [server, setServer] = useState(null);
   const [connected, setConnected] = useState(false);
   // Store parsed data in a single state object for convenience
   const [rowData, setRowData] = useState({});
@@ -231,7 +230,6 @@ export function useConcept2Bluetooth() {
     console.log("Disconnected from Concept2 PM5", new Error().stack);
     setConnected(false);
     setDevice(null);
-    setServer(null);
     setRowData({});
     controlCharRxRef.current = null;
     controlCharTxRef.current = null;
@@ -282,13 +280,13 @@ export function useConcept2Bluetooth() {
 
       device.addEventListener("gattserverdisconnected", onDisconnected);
 
-      const server = await device.gatt.connect();
+      await device.gatt.connect();
 
       console.log("Waiting for services to stabilize...");
       await new Promise((res) => setTimeout(res, 1000));
 
       // Control service and characteristics
-      const controlService = await server.getPrimaryService(PM_CONTROL_SERVICE_UUID);
+      const controlService = await device.gatt.server.getPrimaryService(PM_CONTROL_SERVICE_UUID);
       const controlCharRx = await controlService.getCharacteristic(PM_CONTROL_CHAR_RX_UUID);
       const controlCharTx = await controlService.getCharacteristic(PM_CONTROL_CHAR_TX_UUID);
       await controlCharTx.startNotifications();
@@ -318,7 +316,7 @@ export function useConcept2Bluetooth() {
       controlCharTxRef.current = controlCharTx;
 
       // Rowing service and data characteristics
-      const rowingService = await server.getPrimaryService(PM_ROWING_SERVICE_UUID);
+      const rowingService = await device.gatt.server.getPrimaryService(PM_ROWING_SERVICE_UUID);
 
       // Subscribe to notifications for each characteristic and parse + store
       for (const [key, uuid] of Object.entries(CHARACTERISTICS_TO_MONITOR)) {
@@ -332,7 +330,6 @@ export function useConcept2Bluetooth() {
       }
 
       setDevice(device);
-      setServer(server);
       setConnected(true);
       console.log("Connected to Concept2 PM5:", device.name);
     } catch (error) {
