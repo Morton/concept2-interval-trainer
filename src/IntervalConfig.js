@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import AdvancedWorkouts from './components/AdvancedWorkouts';
+import SmartWorkouts from './components/SmartWorkouts';
 
 const PRESET_WORKOUTS = [
   { 
@@ -89,8 +90,9 @@ const PRESET_WORKOUTS = [
   }
 ];
 
-function IntervalConfig({ onStartWorkout, connected }) {
+function IntervalConfig({ onStartWorkout, connected, workoutHistory }) {
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showSmart, setShowSmart] = useState(false);
   const [config, setConfig] = useState({
     intervals: 8,
     workDuration: 120,
@@ -142,16 +144,35 @@ function IntervalConfig({ onStartWorkout, connected }) {
     );
   }
 
+  if (showSmart) {
+    return (
+      <SmartWorkouts 
+        workoutHistory={workoutHistory?.history || []}
+        onStartWorkout={onStartWorkout} 
+        connected={connected} 
+        onBack={() => setShowSmart(false)}
+      />
+    );
+  }
+
   return (
     <div style={styles.container}>
       <div style={styles.header}>
         <h2>Interval Configuration</h2>
-        <button 
-          onClick={() => setShowAdvanced(true)}
-          style={styles.advancedButton}
-        >
-          🏆 Advanced Workouts
-        </button>
+        <div style={styles.navigationButtons}>
+          <button 
+            onClick={() => setShowAdvanced(true)}
+            style={styles.navButton}
+          >
+            🏆 Advanced Workouts
+          </button>
+          <button 
+            onClick={() => setShowSmart(true)}
+            style={styles.navButton}
+          >
+            🧠 Smart Workouts
+          </button>
+        </div>
       </div>
       
       <div style={styles.presetsSection}>
@@ -385,6 +406,22 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: '32px'
+  },
+  navigationButtons: {
+    display: 'flex',
+    gap: '12px'
+  },
+  navButton: {
+    padding: '12px 20px',
+    backgroundColor: '#8b5cf6',
+    color: 'white',
+    border: 'none',
+    borderRadius: '12px',
+    cursor: 'pointer',
+    fontSize: '14px',
+    fontWeight: '600',
+    transition: 'all 0.3s ease',
+    whiteSpace: 'nowrap'
   },
   advancedButton: {
     padding: '12px 20px',

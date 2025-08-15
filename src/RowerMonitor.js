@@ -125,7 +125,7 @@ export default function Concept2Monitor() {
           onDiscard={handleDiscardWorkout}
         />
       ) : showConfig && !timer.isActive ? (
-        <IntervalConfig onStartWorkout={handleStartWorkout} connected={connected} />
+        <IntervalConfig onStartWorkout={handleStartWorkout} connected={connected} workoutHistory={workoutHistory} />
       ) : (
         <>
           <WorkoutDisplay 
