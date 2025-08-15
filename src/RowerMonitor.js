@@ -201,7 +201,7 @@ export default function Concept2Monitor() {
             currentInterval={timer.currentInterval}
             totalIntervals={timer.totalIntervals}
             timeRemaining={timer.timeRemaining}
-            totalElapsed={timer.totalElapsed}
+            totalElapsed={timer.isActive ? timer.totalElapsed : Math.floor(rowData?.generalStatus?.elapsedTimeSec || 0)}
             config={workoutConfig}
           />
           

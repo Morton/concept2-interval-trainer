@@ -280,13 +280,17 @@ export function useConcept2Bluetooth() {
 
       device.addEventListener("gattserverdisconnected", onDisconnected);
 
-      await device.gatt.connect();
+      const server = await device.gatt.connect();
+      
+      if (!server) {
+        throw new Error("Failed to connect to GATT server");
+      }
 
       console.log("Waiting for services to stabilize...");
       await new Promise((res) => setTimeout(res, 1000));
 
       // Control service and characteristics
-      const controlService = await device.gatt.server.getPrimaryService(PM_CONTROL_SERVICE_UUID);
+      const controlService = await server.getPrimaryService(PM_CONTROL_SERVICE_UUID);
       const controlCharRx = await controlService.getCharacteristic(PM_CONTROL_CHAR_RX_UUID);
       const controlCharTx = await controlService.getCharacteristic(PM_CONTROL_CHAR_TX_UUID);
       await controlCharTx.startNotifications();
@@ -316,7 +320,7 @@ export function useConcept2Bluetooth() {
       controlCharTxRef.current = controlCharTx;
 
       // Rowing service and data characteristics
-      const rowingService = await device.gatt.server.getPrimaryService(PM_ROWING_SERVICE_UUID);
+      const rowingService = await server.getPrimaryService(PM_ROWING_SERVICE_UUID);
 
       // Subscribe to notifications for each characteristic and parse + store
       for (const [key, uuid] of Object.entries(CHARACTERISTICS_TO_MONITOR)) {
