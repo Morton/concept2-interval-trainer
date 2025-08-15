@@ -1,82 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { useConcept2Bluetooth } from "./useConcept2Rower";
 import IntervalConfig from "./IntervalConfig";
-import IntervalDisplay from "./IntervalDisplay";
 import { useIntervalTimer, WORKOUT_STATES } from "./useIntervalTimer";
 import { useAudioAlerts } from "./useAudioAlerts";
 import { useWorkoutHistory } from "./useWorkoutHistory";
 import WorkoutSummary from "./WorkoutSummary";
 import WorkoutHistory from "./WorkoutHistory";
-
-function DisplayWattageAndStrokeRate({ rowData, targetPower, targetStrokeRate }) {
-  if (!rowData || !rowData.additionalStatus1 || !rowData.additionalStrokeData) {
-    return <p>Waiting for data...</p>;
-  }
-
-  const watts = rowData.additionalStrokeData.strokePowerWatt || 0;
-  const strokesPerMinute = rowData.additionalStatus1.strokeRateSPM || 0;
-
-  const getPowerColor = () => {
-    if (!targetPower) return 'white';
-    const diff = Math.abs(watts - targetPower);
-    if (diff <= 10) return '#28a745';
-    if (diff <= 25) return '#ffc107';
-    return '#dc3545';
-  };
-
-  const getStrokeRateColor = () => {
-    if (!targetStrokeRate) return 'white';
-    const diff = Math.abs(strokesPerMinute - targetStrokeRate);
-    if (diff <= 2) return '#28a745';
-    if (diff <= 4) return '#ffc107';
-    return '#dc3545';
-  };
-
-  return (
-    <div style={styles.metricsContainer}>
-      <div style={styles.metric}>
-        <div style={styles.metricLabel}>Power</div>
-        <div style={{ ...styles.metricValue, color: getPowerColor() }}>
-          {watts} W
-        </div>
-        {targetPower && (
-          <div style={styles.metricTarget}>Target: {targetPower} W</div>
-        )}
-      </div>
-      
-      <div style={styles.metric}>
-        <div style={styles.metricLabel}>Stroke Rate</div>
-        <div style={{ ...styles.metricValue, color: getStrokeRateColor() }}>
-          {strokesPerMinute} spm
-        </div>
-        {targetStrokeRate && (
-          <div style={styles.metricTarget}>Target: {targetStrokeRate} spm</div>
-        )}
-      </div>
-
-      <div style={styles.metric}>
-        <div style={styles.metricLabel}>Distance</div>
-        <div style={styles.metricValue}>
-          {(rowData.generalStatus?.distanceM || 0).toFixed(1)} m
-        </div>
-      </div>
-
-      <div style={styles.metric}>
-        <div style={styles.metricLabel}>Pace</div>
-        <div style={styles.metricValue}>
-          {formatPace(rowData.additionalStatus1?.currentPaceSecPer500m || 0)}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function formatPace(secondsPer500m) {
-  if (secondsPer500m === 0) return '--:--';
-  const mins = Math.floor(secondsPer500m / 60);
-  const secs = Math.floor(secondsPer500m % 60);
-  return `${mins}:${secs.toString().padStart(2, '0')}`;
-}
+import EnhancedMetrics from "./components/EnhancedMetrics";
+import WorkoutDisplay from "./components/WorkoutDisplay";
+import CoachingFeedback from "./components/CoachingFeedback";
 
 export default function Concept2Monitor() {
   const { connected, connect, disconnect, rowData } = useConcept2Bluetooth();
@@ -196,21 +128,31 @@ export default function Concept2Monitor() {
         <IntervalConfig onStartWorkout={handleStartWorkout} connected={connected} />
       ) : (
         <>
-          <IntervalDisplay 
+          <WorkoutDisplay 
             state={timer.state}
             currentInterval={timer.currentInterval}
             totalIntervals={timer.totalIntervals}
             timeRemaining={timer.timeRemaining}
             totalElapsed={timer.isActive ? timer.totalElapsed : Math.floor(rowData?.generalStatus?.elapsedTimeSec || 0)}
             config={workoutConfig}
+            intervalData={timer.intervalData}
           />
           
           {connected && (
-            <DisplayWattageAndStrokeRate 
-              rowData={rowData}
-              targetPower={workoutConfig?.targetPower}
-              targetStrokeRate={workoutConfig?.targetStrokeRate}
-            />
+            <>
+              <CoachingFeedback 
+                rowData={rowData}
+                targetPower={timer.getCurrentTargets?.()?.power || workoutConfig?.targetPower}
+                targetStrokeRate={timer.getCurrentTargets?.()?.strokeRate || workoutConfig?.targetStrokeRate}
+                state={timer.state}
+              />
+              <EnhancedMetrics 
+                rowData={rowData}
+                targetPower={timer.getCurrentTargets?.()?.power || workoutConfig?.targetPower}
+                targetStrokeRate={timer.getCurrentTargets?.()?.strokeRate || workoutConfig?.targetStrokeRate}
+                intervalData={timer.intervalData}
+              />
+            </>
           )}
 
           <div style={styles.controls}>

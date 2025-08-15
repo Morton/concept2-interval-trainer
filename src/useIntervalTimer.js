@@ -30,9 +30,39 @@ export function useIntervalTimer(config) {
       }
       return config.workDuration;
     }
-    if (state === WORKOUT_STATES.REST) return config.restDuration;
+    if (state === WORKOUT_STATES.REST) {
+      // For advanced workouts, rest might vary by interval
+      if (config.restProgression && currentInterval > 0) {
+        return config.restProgression[currentInterval - 1] || config.restDuration;
+      }
+      return config.restDuration;
+    }
     return 0;
   }, [state, config, currentInterval]);
+
+  const getCurrentTargets = useCallback(() => {
+    if (!config || currentInterval <= 0) return {};
+    
+    const targets = {
+      power: config.targetPower,
+      strokeRate: config.targetStrokeRate,
+      heartRate: config.targetHeartRate
+    };
+
+    // Handle step-up workouts
+    if (config.stepUp && state === WORKOUT_STATES.WORK) {
+      const intervalTime = getDuration() - timeRemaining;
+      const stepNumber = Math.floor(intervalTime / (config.stepUp.intervalMinutes * 60));
+      targets.power = config.stepUp.startWatts + (stepNumber * config.stepUp.increment);
+    }
+
+    // Handle stroke rate progression
+    if (config.rateProgression && currentInterval > 0) {
+      targets.strokeRate = config.rateProgression[currentInterval - 1] || config.targetStrokeRate;
+    }
+
+    return targets;
+  }, [config, currentInterval, state, timeRemaining, getDuration]);
 
   const startWorkout = useCallback(() => {
     if (!config || config.intervals <= 0) return;
@@ -175,6 +205,7 @@ export function useIntervalTimer(config) {
     resumeWorkout,
     stopWorkout,
     recordIntervalData,
+    getCurrentTargets,
     isActive: state !== WORKOUT_STATES.IDLE && state !== WORKOUT_STATES.COMPLETE
   };
 }

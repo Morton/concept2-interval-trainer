@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import AdvancedWorkouts from './components/AdvancedWorkouts';
 
 const PRESET_WORKOUTS = [
   { 
@@ -37,6 +38,7 @@ const PRESET_WORKOUTS = [
 ];
 
 function IntervalConfig({ onStartWorkout, connected }) {
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [config, setConfig] = useState({
     intervals: 8,
     workDuration: 120,
@@ -71,9 +73,27 @@ function IntervalConfig({ onStartWorkout, connected }) {
     }
   };
 
+  if (showAdvanced) {
+    return (
+      <AdvancedWorkouts 
+        onStartWorkout={onStartWorkout} 
+        connected={connected} 
+        onBack={() => setShowAdvanced(false)}
+      />
+    );
+  }
+
   return (
     <div style={styles.container}>
-      <h2>Interval Configuration</h2>
+      <div style={styles.header}>
+        <h2>Interval Configuration</h2>
+        <button 
+          onClick={() => setShowAdvanced(true)}
+          style={styles.advancedButton}
+        >
+          🏆 Advanced Workouts
+        </button>
+      </div>
       
       <div style={styles.presets}>
         <h3>Preset Workouts</h3>
@@ -186,6 +206,22 @@ const styles = {
     padding: '20px',
     maxWidth: '600px',
     margin: '0 auto'
+  },
+  header: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '20px'
+  },
+  advancedButton: {
+    padding: '8px 16px',
+    backgroundColor: '#8b5cf6',
+    color: 'white',
+    border: 'none',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    fontSize: '14px',
+    fontWeight: '600'
   },
   presets: {
     marginBottom: '30px'
