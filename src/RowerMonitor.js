@@ -74,59 +74,89 @@ export default function Concept2Monitor() {
 
   return (
     <div style={styles.container}>
-      <h1>Concept2 PM5 Interval Trainer</h1>
-      
-      <div style={styles.connectionStatus}>
-        {connected ? (
-          <>
-            <span style={styles.connectedText}>✓ Connected</span>
-            <button onClick={disconnect} style={styles.disconnectButton}>
-              Disconnect
+      <header style={styles.header}>
+        <div style={styles.headerTop}>
+          <div style={styles.logoSection}>
+            <div style={styles.logo}>🚣‍♂️</div>
+            <div>
+              <h1 style={styles.title}>Concept2 PM5 Interval Trainer</h1>
+              <p style={styles.tagline}>Advanced training for serious rowers</p>
+            </div>
+          </div>
+          
+          <div style={styles.connectionCard}>
+            <div style={styles.connectionIndicator}>
+              <div style={{
+                ...styles.statusDot,
+                backgroundColor: connected ? '#22c55e' : '#6b7280'
+              }}></div>
+              <div>
+                <div style={styles.connectionLabel}>
+                  {connected ? 'PM5 Connected' : 'Not Connected'}
+                </div>
+                <div style={styles.connectionDetail}>
+                  {connected ? 'Ready to row' : 'Connect your rower to start'}
+                </div>
+              </div>
+            </div>
+            <button 
+              onClick={connected ? disconnect : connect} 
+              style={{
+                ...styles.connectionButton,
+                backgroundColor: connected ? '#ef4444' : '#3b82f6'
+              }}
+            >
+              {connected ? 'Disconnect' : 'Connect to Rower'}
             </button>
-          </>
+          </div>
+        </div>
+
+        <nav style={styles.navigationTabs}>
+          <button 
+            onClick={() => { setShowHistory(false); setShowConfig(true); }}
+            style={{
+              ...styles.tabButton,
+              ...(showConfig && !showHistory ? styles.activeTab : {})
+            }}
+          >
+            <span style={styles.tabIcon}>💪</span>
+            <span>Workout</span>
+          </button>
+          <button 
+            onClick={() => { setShowHistory(true); setShowConfig(false); }}
+            style={{
+              ...styles.tabButton,
+              ...(showHistory ? styles.activeTab : {})
+            }}
+          >
+            <span style={styles.tabIcon}>📊</span>
+            <span>History</span>
+            {workoutHistory.history.length > 0 && (
+              <span style={styles.badge}>{workoutHistory.history.length}</span>
+            )}
+          </button>
+        </nav>
+      </header>
+
+      <div style={styles.content}>
+        {showHistory ? (
+          <WorkoutHistory 
+            history={workoutHistory.history}
+            stats={workoutHistory.getStats()}
+            onDelete={workoutHistory.deleteWorkout}
+            onClear={workoutHistory.clearHistory}
+          />
+        ) : showSummary ? (
+          <WorkoutSummary 
+            workoutData={{ totalElapsed: timer.totalElapsed }}
+            intervalData={timer.intervalData}
+            config={workoutConfig}
+            onSave={handleSaveWorkout}
+            onDiscard={handleDiscardWorkout}
+          />
+        ) : showConfig && !timer.isActive ? (
+          <IntervalConfig onStartWorkout={handleStartWorkout} connected={connected} workoutHistory={workoutHistory} />
         ) : (
-          <>
-            <span style={styles.disconnectedText}>○ Not Connected</span>
-            <button onClick={connect} style={styles.connectButton}>
-              Connect to Rower
-            </button>
-          </>
-        )}
-      </div>
-
-      <div style={styles.navigation}>
-        <button 
-          onClick={() => { setShowHistory(false); setShowConfig(true); }}
-          style={{ ...styles.navButton, ...(showConfig && !showHistory ? styles.activeNavButton : {}) }}
-        >
-          Workout
-        </button>
-        <button 
-          onClick={() => { setShowHistory(true); setShowConfig(false); }}
-          style={{ ...styles.navButton, ...(showHistory ? styles.activeNavButton : {}) }}
-        >
-          History ({workoutHistory.history.length})
-        </button>
-      </div>
-
-      {showHistory ? (
-        <WorkoutHistory 
-          history={workoutHistory.history}
-          stats={workoutHistory.getStats()}
-          onDelete={workoutHistory.deleteWorkout}
-          onClear={workoutHistory.clearHistory}
-        />
-      ) : showSummary ? (
-        <WorkoutSummary 
-          workoutData={{ totalElapsed: timer.totalElapsed }}
-          intervalData={timer.intervalData}
-          config={workoutConfig}
-          onSave={handleSaveWorkout}
-          onDiscard={handleDiscardWorkout}
-        />
-      ) : showConfig && !timer.isActive ? (
-        <IntervalConfig onStartWorkout={handleStartWorkout} connected={connected} workoutHistory={workoutHistory} />
-      ) : (
         <>
           <WorkoutDisplay 
             state={timer.state}
@@ -173,16 +203,148 @@ export default function Concept2Monitor() {
             ) : null}
           </div>
         </>
-      )}
+        )}
+      </div>
     </div>
   );
 }
 
 const styles = {
   container: {
-    maxWidth: '800px',
+    maxWidth: '1200px',
     margin: '0 auto',
-    padding: '20px'
+    padding: '0'
+  },
+  content: {
+    padding: '0 20px 20px 20px'
+  },
+  header: {
+    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    borderRadius: '0 0 30px 30px',
+    padding: '30px',
+    marginBottom: '30px',
+    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)'
+  },
+  headerTop: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '24px',
+    flexWrap: 'wrap',
+    gap: '20px'
+  },
+  logoSection: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px'
+  },
+  logo: {
+    fontSize: '48px',
+    background: 'rgba(255, 255, 255, 0.2)',
+    borderRadius: '16px',
+    width: '70px',
+    height: '70px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  title: {
+    margin: 0,
+    fontSize: '28px',
+    fontWeight: '700',
+    color: 'white',
+    letterSpacing: '-0.5px'
+  },
+  tagline: {
+    margin: '4px 0 0 0',
+    fontSize: '14px',
+    color: 'rgba(255, 255, 255, 0.8)',
+    fontWeight: '400'
+  },
+  connectionCard: {
+    background: 'rgba(255, 255, 255, 0.15)',
+    backdropFilter: 'blur(10px)',
+    borderRadius: '16px',
+    padding: '16px 20px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '20px',
+    border: '1px solid rgba(255, 255, 255, 0.2)'
+  },
+  connectionIndicator: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px'
+  },
+  statusDot: {
+    width: '12px',
+    height: '12px',
+    borderRadius: '50%',
+    boxShadow: '0 0 10px currentColor'
+  },
+  connectionLabel: {
+    fontSize: '14px',
+    fontWeight: '600',
+    color: 'white'
+  },
+  connectionDetail: {
+    fontSize: '12px',
+    color: 'rgba(255, 255, 255, 0.7)',
+    marginTop: '2px'
+  },
+  connectionButton: {
+    padding: '10px 20px',
+    border: 'none',
+    borderRadius: '10px',
+    color: 'white',
+    fontWeight: '600',
+    fontSize: '14px',
+    cursor: 'pointer',
+    transition: 'all 0.3s ease',
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)'
+  },
+  navigationTabs: {
+    display: 'flex',
+    gap: '8px',
+    background: 'rgba(0, 0, 0, 0.1)',
+    borderRadius: '12px',
+    padding: '4px'
+  },
+  tabButton: {
+    flex: 1,
+    padding: '12px 24px',
+    background: 'transparent',
+    border: 'none',
+    borderRadius: '8px',
+    color: 'rgba(255, 255, 255, 0.7)',
+    fontSize: '16px',
+    fontWeight: '600',
+    cursor: 'pointer',
+    transition: 'all 0.3s ease',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '8px',
+    position: 'relative'
+  },
+  activeTab: {
+    background: 'rgba(255, 255, 255, 0.2)',
+    color: 'white',
+    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+  },
+  tabIcon: {
+    fontSize: '20px'
+  },
+  badge: {
+    background: '#ef4444',
+    color: 'white',
+    fontSize: '11px',
+    fontWeight: '700',
+    padding: '2px 6px',
+    borderRadius: '10px',
+    minWidth: '18px',
+    textAlign: 'center',
+    marginLeft: '4px'
   },
   connectionStatus: {
     display: 'flex',
@@ -210,29 +372,6 @@ const styles = {
     backgroundColor: '#007bff',
     color: 'white',
     borderColor: '#007bff'
-  },
-  connectedText: {
-    color: '#28a745',
-    fontWeight: 'bold'
-  },
-  disconnectedText: {
-    color: '#6c757d'
-  },
-  connectButton: {
-    padding: '8px 16px',
-    backgroundColor: '#007bff',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer'
-  },
-  disconnectButton: {
-    padding: '8px 16px',
-    backgroundColor: '#6c757d',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer'
   },
   metricsContainer: {
     display: 'grid',

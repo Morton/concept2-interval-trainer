@@ -134,46 +134,77 @@ function IntervalConfig({ onStartWorkout, connected, workoutHistory }) {
     }
   };
 
-  if (showAdvanced) {
-    return (
-      <AdvancedWorkouts 
-        onStartWorkout={onStartWorkout} 
-        connected={connected} 
-        onBack={() => setShowAdvanced(false)}
-      />
-    );
-  }
-
-  if (showSmart) {
-    return (
-      <SmartWorkouts 
-        workoutHistory={workoutHistory?.history || []}
-        onStartWorkout={onStartWorkout} 
-        connected={connected} 
-        onBack={() => setShowSmart(false)}
-      />
-    );
-  }
+  // Determine current mode
+  const currentMode = showSmart ? 'smart' : showAdvanced ? 'advanced' : 'basic';
 
   return (
     <div style={styles.container}>
-      <div style={styles.header}>
-        <h2>Interval Configuration</h2>
-        <div style={styles.navigationButtons}>
+      {/* Persistent Training Mode Selector */}
+      <div style={styles.modeSelector}>
+        <div style={styles.modeSelectorHeader}>
+          <h2 style={styles.modeSelectorTitle}>Training Mode</h2>
+          <p style={styles.modeSelectorSubtitle}>Switch between different workout systems</p>
+        </div>
+        <div style={styles.modeTabs}>
           <button 
-            onClick={() => setShowAdvanced(true)}
-            style={styles.navButton}
+            onClick={() => { setShowAdvanced(false); setShowSmart(false); }}
+            style={{
+              ...styles.modeTab,
+              ...(currentMode === 'basic' ? styles.activeMode : {})
+            }}
           >
-            🏆 Advanced Workouts
+            <span style={styles.modeTabIcon}>🎯</span>
+            <div>
+              <div style={styles.modeTabTitle}>Basic</div>
+              <div style={styles.modeTabDescription}>Quick presets</div>
+            </div>
           </button>
           <button 
-            onClick={() => setShowSmart(true)}
-            style={styles.navButton}
+            onClick={() => { setShowAdvanced(true); setShowSmart(false); }}
+            style={{
+              ...styles.modeTab,
+              ...(currentMode === 'advanced' ? styles.activeMode : {})
+            }}
           >
-            🧠 Smart Workouts
+            <span style={styles.modeTabIcon}>🏆</span>
+            <div>
+              <div style={styles.modeTabTitle}>Advanced</div>
+              <div style={styles.modeTabDescription}>Structured programs</div>
+            </div>
+          </button>
+          <button 
+            onClick={() => { setShowAdvanced(false); setShowSmart(true); }}
+            style={{
+              ...styles.modeTab,
+              ...(currentMode === 'smart' ? styles.activeMode : {})
+            }}
+          >
+            <span style={styles.modeTabIcon}>🧠</span>
+            <div>
+              <div style={styles.modeTabTitle}>Smart</div>
+              <div style={styles.modeTabDescription}>AI-powered</div>
+            </div>
           </button>
         </div>
       </div>
+
+      {/* Content Area */}
+      <div style={styles.modeContent}>
+        {showSmart ? (
+          <SmartWorkouts 
+            workoutHistory={workoutHistory?.history || []}
+            onStartWorkout={onStartWorkout} 
+            connected={connected} 
+            hideBackButton={true}
+          />
+        ) : showAdvanced ? (
+          <AdvancedWorkouts 
+            onStartWorkout={onStartWorkout} 
+            connected={connected} 
+            hideBackButton={true}
+          />
+        ) : (
+          <div>
       
       <div style={styles.presetsSection}>
         <div style={styles.sectionHeader}>
@@ -390,6 +421,9 @@ function IntervalConfig({ onStartWorkout, connected, workoutHistory }) {
       >
         {!connected ? 'Connect Rower First' : 'Start Workout'}
       </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -401,11 +435,141 @@ const styles = {
     margin: '0 auto',
     color: '#e5e7eb'
   },
-  header: {
+  modeSelector: {
+    background: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: '20px',
+    padding: '24px',
+    marginBottom: '32px',
+    border: '1px solid rgba(255, 255, 255, 0.1)'
+  },
+  modeSelectorHeader: {
+    textAlign: 'center',
+    marginBottom: '24px'
+  },
+  modeSelectorTitle: {
+    fontSize: '24px',
+    fontWeight: '700',
+    color: '#f3f4f6',
+    margin: '0 0 8px 0'
+  },
+  modeSelectorSubtitle: {
+    fontSize: '14px',
+    color: '#9ca3af',
+    margin: 0
+  },
+  modeTabs: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(3, 1fr)',
+    gap: '12px'
+  },
+  modeTab: {
     display: 'flex',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: '12px',
+    padding: '16px',
+    background: 'rgba(255, 255, 255, 0.05)',
+    border: '2px solid rgba(255, 255, 255, 0.1)',
+    borderRadius: '12px',
+    cursor: 'pointer',
+    transition: 'all 0.3s ease',
+    color: '#9ca3af'
+  },
+  activeMode: {
+    background: 'rgba(59, 130, 246, 0.2)',
+    borderColor: '#3b82f6',
+    color: '#f3f4f6'
+  },
+  modeTabIcon: {
+    fontSize: '28px'
+  },
+  modeTabTitle: {
+    fontSize: '16px',
+    fontWeight: '600',
+    marginBottom: '2px'
+  },
+  modeTabDescription: {
+    fontSize: '12px',
+    opacity: 0.8
+  },
+  modeContent: {
+    minHeight: '400px'
+  },
+  header: {
+    marginBottom: '48px'
+  },
+  headerContent: {
+    textAlign: 'center'
+  },
+  titleSection: {
     marginBottom: '32px'
+  },
+  title: {
+    fontSize: '32px',
+    fontWeight: '700',
+    color: '#f3f4f6',
+    margin: '0 0 8px 0'
+  },
+  subtitle: {
+    fontSize: '16px',
+    color: '#9ca3af',
+    margin: 0,
+    lineHeight: '1.5'
+  },
+  workoutModes: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+    gap: '20px',
+    maxWidth: '900px',
+    margin: '0 auto'
+  },
+  modeCard: {
+    background: 'rgba(255, 255, 255, 0.08)',
+    border: '2px solid rgba(255, 255, 255, 0.1)',
+    borderRadius: '20px',
+    padding: '24px',
+    textAlign: 'center',
+    transition: 'all 0.3s ease',
+    cursor: 'pointer',
+    position: 'relative',
+    textDecoration: 'none',
+    color: 'inherit',
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
+  },
+  modeIcon: {
+    fontSize: '40px',
+    marginBottom: '16px',
+    display: 'block'
+  },
+  modeTitle: {
+    fontSize: '20px',
+    fontWeight: '600',
+    color: '#f3f4f6',
+    margin: '0 0 8px 0'
+  },
+  modeDescription: {
+    fontSize: '14px',
+    color: '#9ca3af',
+    lineHeight: '1.4',
+    margin: '0 0 16px 0'
+  },
+  modeActive: {
+    display: 'inline-block',
+    padding: '6px 12px',
+    backgroundColor: '#22c55e',
+    color: 'white',
+    borderRadius: '20px',
+    fontSize: '12px',
+    fontWeight: '600'
+  },
+  modeAction: {
+    display: 'inline-block',
+    padding: '6px 12px',
+    backgroundColor: '#3b82f6',
+    color: 'white',
+    borderRadius: '20px',
+    fontSize: '12px',
+    fontWeight: '600',
+    transition: 'all 0.3s ease'
   },
   navigationButtons: {
     display: 'flex',

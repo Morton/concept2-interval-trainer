@@ -239,7 +239,7 @@ const ADVANCED_WORKOUTS = {
   }
 };
 
-const AdvancedWorkouts = ({ onStartWorkout, connected, onBack }) => {
+const AdvancedWorkouts = ({ onStartWorkout, connected, onBack, hideBackButton }) => {
   const [selectedCategory, setSelectedCategory] = useState('ENDURANCE');
   const [selectedWorkout, setSelectedWorkout] = useState(null);
   const [customConfig, setCustomConfig] = useState({});
@@ -292,9 +292,13 @@ const AdvancedWorkouts = ({ onStartWorkout, connected, onBack }) => {
   return (
     <div style={styles.container}>
       <div style={styles.header}>
-        <button onClick={onBack} style={styles.backButton}>
-          ← Basic Workouts
-        </button>
+        {!hideBackButton && onBack ? (
+          <button onClick={onBack} style={styles.backButton}>
+            ← Basic Workouts
+          </button>
+        ) : (
+          <div></div>
+        )}
         <h2 style={styles.title}>Advanced Rowing Workouts</h2>
         <div></div>
       </div>

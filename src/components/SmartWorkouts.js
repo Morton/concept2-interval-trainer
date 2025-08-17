@@ -17,7 +17,7 @@ if (typeof document !== 'undefined' && !document.querySelector('#spin-animation'
   document.head.appendChild(style);
 }
 
-const SmartWorkouts = ({ workoutHistory, onStartWorkout, connected, onBack }) => {
+const SmartWorkouts = ({ workoutHistory, onStartWorkout, connected, onBack, hideBackButton }) => {
   const {
     generateAdaptiveWorkout,
     getPerformanceInsights,
@@ -72,9 +72,13 @@ const SmartWorkouts = ({ workoutHistory, onStartWorkout, connected, onBack }) =>
     return (
       <div style={styles.container}>
         <div style={styles.header}>
-          <button onClick={onBack} style={styles.backButton}>
-            ← Back
-          </button>
+          {!hideBackButton && onBack ? (
+            <button onClick={onBack} style={styles.backButton}>
+              ← Back
+            </button>
+          ) : (
+            <div></div>
+          )}
           <h2 style={styles.title}>🧠 Smart Workouts</h2>
           <div></div>
         </div>
@@ -113,9 +117,13 @@ const SmartWorkouts = ({ workoutHistory, onStartWorkout, connected, onBack }) =>
     return (
       <div style={styles.container}>
         <div style={styles.header}>
-          <button onClick={onBack} style={styles.backButton}>
-            ← Back
-          </button>
+          {!hideBackButton && onBack ? (
+            <button onClick={onBack} style={styles.backButton}>
+              ← Back
+            </button>
+          ) : (
+            <div></div>
+          )}
           <h2 style={styles.title}>🧠 Smart Workouts</h2>
           <div></div>
         </div>
@@ -138,9 +146,13 @@ const SmartWorkouts = ({ workoutHistory, onStartWorkout, connected, onBack }) =>
   return (
     <div style={styles.container}>
       <div style={styles.header}>
-        <button onClick={onBack} style={styles.backButton}>
-          ← Back
-        </button>
+        {!hideBackButton && onBack ? (
+          <button onClick={onBack} style={styles.backButton}>
+            ← Back
+          </button>
+        ) : (
+          <div></div>
+        )}
         <h2 style={styles.title}>🧠 Smart Workouts</h2>
         <button 
           onClick={() => setShowInsights(!showInsights)} 
