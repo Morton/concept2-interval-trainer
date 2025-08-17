@@ -129,6 +129,10 @@ function IntervalConfig({ onStartWorkout, connected, workoutHistory }) {
   };
 
   const handleStart = () => {
+    if (!connected) {
+      alert('Please connect your Concept2 rower before starting a workout.');
+      return;
+    }
     if (config.intervals > 0 && config.workDuration > 0) {
       onStartWorkout(config);
     }
@@ -413,13 +417,14 @@ function IntervalConfig({ onStartWorkout, connected, workoutHistory }) {
 
       <button 
         onClick={handleStart}
-        disabled={!connected || config.intervals <= 0 || config.workDuration <= 0}
+        disabled={config.intervals <= 0 || config.workDuration <= 0 || !connected}
         style={{
           ...styles.startButton,
-          opacity: (!connected || config.intervals <= 0 || config.workDuration <= 0) ? 0.5 : 1
+          opacity: (config.intervals <= 0 || config.workDuration <= 0 || !connected) ? 0.5 : 1,
+          backgroundColor: !connected ? '#6b7280' : styles.startButton.backgroundColor
         }}
       >
-        {!connected ? 'Connect Rower First' : 'Start Workout'}
+        {!connected ? '🚣‍♂️ Connect Rower to Start' : 'Start Workout'}
       </button>
           </div>
         )}

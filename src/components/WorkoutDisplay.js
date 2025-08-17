@@ -8,7 +8,9 @@ const WorkoutDisplay = ({
   timeRemaining, 
   totalElapsed,
   config,
-  intervalData 
+  intervalData,
+  rowData,
+  connected 
 }) => {
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
@@ -143,6 +145,30 @@ const WorkoutDisplay = ({
                 <div style={styles.intervalLabel}>INTERVAL</div>
               </div>
             </div>
+
+            {/* Real-time rowing metrics */}
+            {connected && rowData && (
+              <div style={styles.liveMetrics}>
+                <div style={styles.metricItem}>
+                  <span style={styles.metricValue}>
+                    {rowData?.generalStatus?.distanceM?.toFixed(0) || '0'}m
+                  </span>
+                  <span style={styles.metricLabel}>DISTANCE</span>
+                </div>
+                <div style={styles.metricItem}>
+                  <span style={styles.metricValue}>
+                    {rowData?.generalStatus?.strokeRateSPM || '0'}
+                  </span>
+                  <span style={styles.metricLabel}>STROKE RATE</span>
+                </div>
+                <div style={styles.metricItem}>
+                  <span style={styles.metricValue}>
+                    {rowData?.generalStatus?.averagePowerWatt || '0'}W
+                  </span>
+                  <span style={styles.metricLabel}>POWER</span>
+                </div>
+              </div>
+            )}
 
             <div style={styles.progressSection}>
               <div style={styles.progressLabel}>Interval Progress</div>
@@ -437,6 +463,33 @@ const styles = {
     color: '#9ca3af',
     textTransform: 'uppercase',
     letterSpacing: '0.5px'
+  },
+  liveMetrics: {
+    display: 'flex',
+    justifyContent: 'space-around',
+    padding: '20px',
+    marginTop: '20px',
+    marginBottom: '20px',
+    background: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: '12px',
+    border: '1px solid rgba(255, 255, 255, 0.1)'
+  },
+  metricItem: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '4px'
+  },
+  metricValue: {
+    fontSize: '24px',
+    fontWeight: '700',
+    color: '#f3f4f6'
+  },
+  metricLabel: {
+    fontSize: '10px',
+    color: '#9ca3af',
+    textTransform: 'uppercase',
+    letterSpacing: '1px'
   }
 };
 

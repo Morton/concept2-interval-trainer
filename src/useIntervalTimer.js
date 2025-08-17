@@ -9,7 +9,7 @@ export const WORKOUT_STATES = {
   PAUSED: 'paused'
 };
 
-export function useIntervalTimer(config) {
+export function useIntervalTimer(config, rowData, connected) {
   const [state, setState] = useState(WORKOUT_STATES.IDLE);
   const [currentInterval, setCurrentInterval] = useState(0);
   const [timeRemaining, setTimeRemaining] = useState(0);
@@ -17,8 +17,11 @@ export function useIntervalTimer(config) {
   const [intervalData, setIntervalData] = useState([]);
   
   const intervalRef = useRef(null);
-  const startTimeRef = useRef(null);
+  const workoutStartTimeRef = useRef(null);
+  const intervalStartTimeRef = useRef(null);
   const pausedTimeRef = useRef(0);
+  const lastRowerTimeRef = useRef(0);
+  const currentRowerTimeRef = useRef(0);
 
   const getDuration = useCallback(() => {
     if (!config) return 0;
@@ -72,9 +75,19 @@ export function useIntervalTimer(config) {
     setTimeRemaining(5);
     setTotalElapsed(0);
     setIntervalData([]);
-    startTimeRef.current = Date.now();
+    
+    // Use rower's elapsed time as reference
+    if (connected && rowData?.generalStatus?.elapsedTimeSec !== undefined) {
+      workoutStartTimeRef.current = rowData.generalStatus.elapsedTimeSec;
+      lastRowerTimeRef.current = rowData.generalStatus.elapsedTimeSec;
+    } else {
+      console.error('Cannot start workout: Rower not connected or no elapsed time data');
+      return;
+    }
+    
+    intervalStartTimeRef.current = workoutStartTimeRef.current;
     pausedTimeRef.current = 0;
-  }, [config]);
+  }, [config, connected, rowData]);
 
   const pauseWorkout = useCallback(() => {
     if (state === WORKOUT_STATES.WORK || state === WORKOUT_STATES.REST) {
@@ -86,7 +99,7 @@ export function useIntervalTimer(config) {
   const resumeWorkout = useCallback(() => {
     if (state === WORKOUT_STATES.PAUSED) {
       const pauseDuration = Date.now() - pausedTimeRef.current;
-      startTimeRef.current += pauseDuration;
+      intervalStartTimeRef.current += pauseDuration;
       setState(timeRemaining > 0 ? 
         (currentInterval > 0 ? WORKOUT_STATES.WORK : WORKOUT_STATES.COUNTDOWN) : 
         WORKOUT_STATES.REST
@@ -112,7 +125,9 @@ export function useIntervalTimer(config) {
       case WORKOUT_STATES.COUNTDOWN:
         setState(WORKOUT_STATES.WORK);
         setCurrentInterval(1);
-        setTimeRemaining(getDuration());
+        setTimeRemaining(config.workDuration);
+        // Reset interval start time for first work interval
+        intervalStartTimeRef.current = currentRowerTimeRef.current;
         break;
         
       case WORKOUT_STATES.WORK:
@@ -131,7 +146,11 @@ export function useIntervalTimer(config) {
         if (currentInterval < config.intervals) {
           setState(WORKOUT_STATES.WORK);
           setCurrentInterval(prev => prev + 1);
-          setTimeRemaining(getDuration());
+          const nextInterval = currentInterval + 1;
+          const workDuration = config.pyramid && config.pyramid[nextInterval - 1] 
+            ? config.pyramid[nextInterval - 1] 
+            : config.workDuration;
+          setTimeRemaining(workDuration);
         } else {
           setState(WORKOUT_STATES.COMPLETE);
         }
@@ -160,38 +179,43 @@ export function useIntervalTimer(config) {
     });
   }, [currentInterval]);
 
+  // Update workout progress based on rower time
   useEffect(() => {
     if (state === WORKOUT_STATES.IDLE || 
         state === WORKOUT_STATES.COMPLETE || 
-        state === WORKOUT_STATES.PAUSED) {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
+        state === WORKOUT_STATES.PAUSED ||
+        !connected || 
+        !rowData?.generalStatus?.elapsedTimeSec) {
       return;
     }
 
-    intervalRef.current = setInterval(() => {
-      setTimeRemaining(prev => {
-        if (prev <= 1) {
-          transitionState();
-          return getDuration();
-        }
-        return prev - 1;
-      });
-      
-      if (startTimeRef.current) {
-        setTotalElapsed(Math.floor((Date.now() - startTimeRef.current) / 1000));
-      }
-    }, 1000);
+    const currentRowerTime = rowData.generalStatus.elapsedTimeSec;
+    currentRowerTimeRef.current = currentRowerTime;
 
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
+    if (workoutStartTimeRef.current === null) return;
+
+    // Calculate total elapsed time since workout started
+    const totalElapsedTime = currentRowerTime - workoutStartTimeRef.current;
+    setTotalElapsed(Math.floor(totalElapsedTime));
+
+    // Calculate time elapsed in current interval
+    const intervalElapsedTime = currentRowerTime - intervalStartTimeRef.current;
+    const intervalDuration = getDuration();
+
+    if (intervalDuration > 0) {
+      const remaining = Math.max(0, intervalDuration - Math.floor(intervalElapsedTime));
+      setTimeRemaining(remaining);
+
+      // Transition when interval time is up
+      if (remaining === 0 && intervalElapsedTime >= intervalDuration) {
+        transitionState();
+        intervalStartTimeRef.current = currentRowerTime;
       }
-    };
-  }, [state, transitionState, getDuration]);
+    }
+
+    lastRowerTimeRef.current = currentRowerTime;
+  }, [rowData, connected, state, getDuration, transitionState]);
+
 
   return {
     state,

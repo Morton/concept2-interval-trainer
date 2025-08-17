@@ -17,7 +17,7 @@ export default function Concept2Monitor() {
   const [showHistory, setShowHistory] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
   
-  const timer = useIntervalTimer(workoutConfig);
+  const timer = useIntervalTimer(workoutConfig, rowData, connected);
   useAudioAlerts(timer.state, timer.timeRemaining);
   const workoutHistory = useWorkoutHistory();
 
@@ -40,10 +40,17 @@ export default function Concept2Monitor() {
     }
   }, [timer.state]);
 
+  // Start workout when config is set
+  useEffect(() => {
+    if (workoutConfig && !showConfig && timer.state === WORKOUT_STATES.IDLE) {
+      timer.startWorkout();
+    }
+  }, [workoutConfig, showConfig, timer.state, timer.startWorkout]);
+
   const handleStartWorkout = (config) => {
     setWorkoutConfig(config);
     setShowConfig(false);
-    timer.startWorkout();
+    // Timer will start via useEffect when workoutConfig changes
   };
 
   const handleStopWorkout = () => {
@@ -154,7 +161,7 @@ export default function Concept2Monitor() {
             onSave={handleSaveWorkout}
             onDiscard={handleDiscardWorkout}
           />
-        ) : showConfig && !timer.isActive ? (
+        ) : (timer.state === WORKOUT_STATES.IDLE && showConfig) ? (
           <IntervalConfig onStartWorkout={handleStartWorkout} connected={connected} workoutHistory={workoutHistory} />
         ) : (
         <>
@@ -166,6 +173,8 @@ export default function Concept2Monitor() {
             totalElapsed={timer.isActive ? timer.totalElapsed : Math.floor(rowData?.generalStatus?.elapsedTimeSec || 0)}
             config={workoutConfig}
             intervalData={timer.intervalData}
+            rowData={rowData}
+            connected={connected}
           />
           
           {connected && (
@@ -190,15 +199,15 @@ export default function Concept2Monitor() {
               <button onClick={timer.resumeWorkout} style={styles.resumeButton}>
                 Resume
               </button>
-            ) : timer.isActive ? (
+            ) : (timer.state === WORKOUT_STATES.WORK || timer.state === WORKOUT_STATES.REST || timer.state === WORKOUT_STATES.COUNTDOWN) ? (
               <button onClick={timer.pauseWorkout} style={styles.pauseButton}>
                 Pause
               </button>
             ) : null}
             
-            {timer.isActive || timer.state === WORKOUT_STATES.COMPLETE ? (
+            {(timer.state !== WORKOUT_STATES.IDLE) ? (
               <button onClick={handleStopWorkout} style={styles.stopButton}>
-                {timer.state === WORKOUT_STATES.COMPLETE ? 'New Workout' : 'Stop Workout'}
+                {timer.state === WORKOUT_STATES.COMPLETE ? 'New Workout' : 'End Workout Early'}
               </button>
             ) : null}
           </div>
