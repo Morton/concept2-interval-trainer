@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { exportWorkouts } from './utils/exportData';
 
-function WorkoutHistory({ history, stats, onDelete, onClear }) {
+function WorkoutHistory({ history, stats, onDelete, onClear, saveToFile, loadFromFile, isFileSystemSupported }) {
   const [expandedWorkout, setExpandedWorkout] = useState(null);
+  const [statusMessage, setStatusMessage] = useState('');
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -30,10 +31,35 @@ function WorkoutHistory({ history, stats, onDelete, onClear }) {
     exportWorkouts(history, format);
   };
 
+  const handleSaveToFile = async () => {
+    setStatusMessage('Saving...');
+    const result = await saveToFile();
+    setStatusMessage(result.message);
+    setTimeout(() => setStatusMessage(''), 3000);
+  };
+
+  const handleLoadFromFile = async () => {
+    setStatusMessage('Loading...');
+    const result = await loadFromFile();
+    setStatusMessage(result.message);
+    setTimeout(() => setStatusMessage(''), 5000);
+  };
+
   if (!history || history.length === 0) {
     return (
       <div style={styles.emptyState}>
         <p>No workout history yet. Complete your first workout to see it here!</p>
+        {isFileSystemSupported && (
+          <div style={styles.fileActions}>
+            <button onClick={handleLoadFromFile} style={styles.loadButton}>
+              📂 Load Workouts from File
+            </button>
+            {statusMessage && <p style={styles.statusMessage}>{statusMessage}</p>}
+            <p style={styles.fileSystemNote}>
+              💡 You can load previously saved workout files (.c2workout)
+            </p>
+          </div>
+        )}
       </div>
     );
   }
@@ -44,6 +70,16 @@ function WorkoutHistory({ history, stats, onDelete, onClear }) {
         <h2>Workout History</h2>
         {history.length > 0 && (
           <div style={styles.headerActions}>
+            {isFileSystemSupported && (
+              <>
+                <button onClick={handleSaveToFile} style={styles.saveButton}>
+                  💾 Save to File
+                </button>
+                <button onClick={handleLoadFromFile} style={styles.loadButton}>
+                  📂 Load from File
+                </button>
+              </>
+            )}
             <button onClick={() => handleExport('csv')} style={styles.exportButton}>
               Export CSV
             </button>
@@ -53,6 +89,19 @@ function WorkoutHistory({ history, stats, onDelete, onClear }) {
           </div>
         )}
       </div>
+
+      {statusMessage && (
+        <div style={styles.statusBanner}>
+          {statusMessage}
+        </div>
+      )}
+
+      {isFileSystemSupported && (
+        <div style={styles.fileSystemInfo}>
+          <span style={styles.infoIcon}>ℹ️</span>
+          <span>File System Access enabled - your workouts can be saved as local files</span>
+        </div>
+      )}
 
       {stats && (
         <div style={styles.statsContainer}>
@@ -174,7 +223,8 @@ const styles = {
   },
   headerActions: {
     display: 'flex',
-    gap: '10px'
+    gap: '10px',
+    flexWrap: 'wrap'
   },
   exportButton: {
     padding: '8px 16px',
@@ -295,6 +345,63 @@ const styles = {
     backgroundColor: '#f8f9fa',
     borderRadius: '4px',
     fontSize: '14px'
+  },
+  saveButton: {
+    padding: '8px 16px',
+    backgroundColor: '#007bff',
+    color: 'white',
+    border: 'none',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    fontSize: '14px'
+  },
+  loadButton: {
+    padding: '8px 16px',
+    backgroundColor: '#6f42c1',
+    color: 'white',
+    border: 'none',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    fontSize: '14px'
+  },
+  fileActions: {
+    marginTop: '20px',
+    textAlign: 'center'
+  },
+  fileSystemNote: {
+    fontSize: '12px',
+    color: '#6c757d',
+    marginTop: '10px',
+    fontStyle: 'italic'
+  },
+  statusMessage: {
+    fontSize: '14px',
+    color: '#28a745',
+    marginTop: '10px',
+    fontWeight: 'bold'
+  },
+  statusBanner: {
+    padding: '10px',
+    backgroundColor: '#d4edda',
+    color: '#155724',
+    borderRadius: '4px',
+    marginBottom: '20px',
+    textAlign: 'center',
+    fontWeight: 'bold'
+  },
+  fileSystemInfo: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    padding: '10px',
+    backgroundColor: '#e3f2fd',
+    color: '#1565c0',
+    borderRadius: '4px',
+    marginBottom: '20px',
+    fontSize: '14px'
+  },
+  infoIcon: {
+    fontSize: '16px'
   }
 };
 

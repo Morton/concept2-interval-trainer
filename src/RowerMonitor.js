@@ -152,6 +152,9 @@ export default function Concept2Monitor() {
             stats={workoutHistory.getStats()}
             onDelete={workoutHistory.deleteWorkout}
             onClear={workoutHistory.clearHistory}
+            saveToFile={workoutHistory.saveToFile}
+            loadFromFile={workoutHistory.loadFromFile}
+            isFileSystemSupported={workoutHistory.isFileSystemSupported}
           />
         ) : showSummary ? (
           <WorkoutSummary 

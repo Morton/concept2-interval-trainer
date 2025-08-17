@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { fileStorage } from './utils/fileStorage';
 
 const STORAGE_KEY = 'concept2_workout_history';
 const MAX_HISTORY_ITEMS = 100;
@@ -55,6 +56,39 @@ export function useWorkoutHistory() {
     localStorage.removeItem(STORAGE_KEY);
   }, []);
 
+  const saveToFile = useCallback(async () => {
+    try {
+      const result = await fileStorage.saveWorkoutHistory(history);
+      if (result.success) {
+        return { success: true, message: `Saved to ${result.fileName}` };
+      } else if (result.cancelled) {
+        return { success: false, message: 'Save cancelled' };
+      }
+    } catch (error) {
+      return { success: false, message: `Failed to save: ${error.message}` };
+    }
+  }, [history]);
+
+  const loadFromFile = useCallback(async () => {
+    try {
+      const result = await fileStorage.loadWorkoutHistory();
+      if (result.success) {
+        setHistory(result.workouts);
+        // Also save to localStorage as backup
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(result.workouts));
+        return { 
+          success: true, 
+          message: `Loaded ${result.workouts.length} workouts from ${result.metadata.fileName}`,
+          metadata: result.metadata
+        };
+      } else if (result.cancelled) {
+        return { success: false, message: 'Load cancelled' };
+      }
+    } catch (error) {
+      return { success: false, message: `Failed to load: ${error.message}` };
+    }
+  }, []);
+
   const getStats = useCallback(() => {
     if (history.length === 0) return null;
 
@@ -87,6 +121,9 @@ export function useWorkoutHistory() {
     saveWorkout,
     deleteWorkout,
     clearHistory,
-    getStats
+    getStats,
+    saveToFile,
+    loadFromFile,
+    isFileSystemSupported: fileStorage.isFileSystemAccessSupported()
   };
 }
