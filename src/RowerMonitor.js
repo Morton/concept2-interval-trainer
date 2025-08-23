@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useConcept2Bluetooth } from "./useConcept2Rower";
 import IntervalConfig from "./IntervalConfig";
 import { useIntervalTimer, WORKOUT_STATES } from "./useIntervalTimer";
@@ -21,18 +21,51 @@ export default function Concept2Monitor() {
   useAudioAlerts(timer.state, timer.timeRemaining);
   const workoutHistory = useWorkoutHistory();
 
+  // Track interval start distance and metrics
+  const intervalStartDistanceRef = useRef(0);
+  const intervalMetricsRef = useRef({ powers: [], strokeRates: [], paces: [] });
+  const lastIntervalRef = useRef(0);
+
   useEffect(() => {
     if (timer.state === WORKOUT_STATES.WORK && rowData) {
+      // When starting a new interval, reset tracking
+      if (timer.currentInterval !== lastIntervalRef.current) {
+        intervalStartDistanceRef.current = rowData.generalStatus?.distanceM || 0;
+        intervalMetricsRef.current = { powers: [], strokeRates: [], paces: [] };
+        lastIntervalRef.current = timer.currentInterval;
+      }
+
+      // Collect metrics during the interval
+      const currentPower = rowData.additionalStatus1?.averagePowerWatt;
+      const currentStrokeRate = rowData.additionalStatus1?.strokeRateSPM;
+      const currentPace = rowData.additionalStatus1?.currentPaceSecPer500m;
+
+      if (currentPower > 0) intervalMetricsRef.current.powers.push(currentPower);
+      if (currentStrokeRate > 0) intervalMetricsRef.current.strokeRates.push(currentStrokeRate);
+      if (currentPace > 0) intervalMetricsRef.current.paces.push(currentPace);
+
+      // Calculate interval metrics
+      const intervalDistance = (rowData.generalStatus?.distanceM || 0) - intervalStartDistanceRef.current;
+      const avgPower = intervalMetricsRef.current.powers.length > 0 
+        ? intervalMetricsRef.current.powers.reduce((a, b) => a + b, 0) / intervalMetricsRef.current.powers.length
+        : 0;
+      const avgStrokeRate = intervalMetricsRef.current.strokeRates.length > 0
+        ? intervalMetricsRef.current.strokeRates.reduce((a, b) => a + b, 0) / intervalMetricsRef.current.strokeRates.length
+        : 0;
+      const avgPace = intervalMetricsRef.current.paces.length > 0
+        ? intervalMetricsRef.current.paces.reduce((a, b) => a + b, 0) / intervalMetricsRef.current.paces.length
+        : 0;
+
       const intervalMetrics = {
-        avgPower: rowData.additionalStatus1?.averagePowerWatt || 0,
-        avgStrokeRate: rowData.additionalStatus1?.strokeRateSPM || 0,
-        distance: rowData.generalStatus?.distanceM || 0,
-        avgPace: rowData.additionalStatus1?.averagePaceSecPer500m || 0
+        avgPower: Math.round(avgPower),
+        avgStrokeRate: Math.round(avgStrokeRate),
+        distance: Math.round(intervalDistance),
+        avgPace: avgPace
       };
       timer.recordIntervalData(intervalMetrics);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timer.state, timer.recordIntervalData, rowData]);
+  }, [timer.state, timer.currentInterval, timer.recordIntervalData, rowData]);
 
   useEffect(() => {
     if (timer.state === WORKOUT_STATES.COMPLETE) {

@@ -67,7 +67,7 @@ function WorkoutHistory({ history, stats, onDelete, onClear, saveToFile, loadFro
   return (
     <div style={styles.container}>
       <div style={styles.header}>
-        <h2>Workout History</h2>
+        <h2 style={styles.title}>Workout History</h2>
         {history.length > 0 && (
           <div style={styles.headerActions}>
             {isFileSystemSupported && (
@@ -213,7 +213,15 @@ const styles = {
   container: {
     padding: '20px',
     maxWidth: '800px',
-    margin: '0 auto'
+    margin: '0 auto',
+    color: '#212529'
+  },
+  title: {
+    color: '#f8f9fa',
+    fontSize: '28px',
+    fontWeight: '700',
+    margin: 0,
+    letterSpacing: '-0.5px'
   },
   header: {
     display: 'flex',
@@ -271,7 +279,8 @@ const styles = {
   },
   statValue: {
     fontSize: '20px',
-    fontWeight: 'bold'
+    fontWeight: 'bold',
+    color: '#212529'
   },
   workoutList: {
     display: 'flex',
@@ -294,7 +303,8 @@ const styles = {
   },
   workoutDate: {
     fontWeight: 'bold',
-    marginBottom: '5px'
+    marginBottom: '5px',
+    color: '#212529'
   },
   workoutSummary: {
     fontSize: '14px',
@@ -320,7 +330,8 @@ const styles = {
   },
   workoutDetails: {
     padding: '15px',
-    borderTop: '1px solid #dee2e6'
+    borderTop: '1px solid #dee2e6',
+    color: '#495057'
   },
   detailsGrid: {
     display: 'grid',

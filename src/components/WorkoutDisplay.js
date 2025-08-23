@@ -157,13 +157,13 @@ const WorkoutDisplay = ({
                 </div>
                 <div style={styles.metricItem}>
                   <span style={styles.metricValue}>
-                    {rowData?.generalStatus?.strokeRateSPM || '0'}
+                    {rowData?.additionalStatus1?.strokeRateSPM || '0'}
                   </span>
                   <span style={styles.metricLabel}>STROKE RATE</span>
                 </div>
                 <div style={styles.metricItem}>
                   <span style={styles.metricValue}>
-                    {rowData?.generalStatus?.averagePowerWatt || '0'}W
+                    {rowData?.additionalStatus1?.averagePowerWatt || '0'}W
                   </span>
                   <span style={styles.metricLabel}>POWER</span>
                 </div>

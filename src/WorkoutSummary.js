@@ -215,14 +215,16 @@ const styles = {
     padding: '10px',
     backgroundColor: '#e9ecef',
     fontWeight: 'bold',
-    fontSize: '14px'
+    fontSize: '14px',
+    color: '#212529'
   },
   tableRow: {
     display: 'grid',
     gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr',
     padding: '10px',
     borderTop: '1px solid #dee2e6',
-    fontSize: '14px'
+    fontSize: '14px',
+    color: '#495057'
   },
   actions: {
     display: 'flex',
