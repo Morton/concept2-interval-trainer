@@ -152,12 +152,28 @@ export function exportWorkouts(workouts, format = 'csv') {
       }
       break;
       
+    case 'json':
+      const jsonData = {
+        version: '1.0',
+        exportDate: new Date().toISOString(),
+        totalWorkouts: workouts.length,
+        workouts: workouts
+      };
+      const jsonContent = JSON.stringify(jsonData, null, 2);
+      downloadFile(jsonContent, `concept2-workouts-${date}.json`, 'application/json');
+      return true;
+      
     case 'fit':
       exportToFIT(workouts);
       return false;
       
     default:
-      console.error('Unsupported export format:', format);
+      // Default to CSV for unknown formats
+      const csvFallback = exportToCSV(workouts);
+      if (csvFallback) {
+        downloadFile(csvFallback, `concept2-workouts-${date}.csv`, 'text/csv');
+        return true;
+      }
       return false;
   }
   
