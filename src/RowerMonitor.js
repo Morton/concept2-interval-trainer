@@ -261,32 +261,32 @@ const styles = {
     padding: '0'
   },
   content: {
-    padding: '0 20px 20px 20px'
+    padding: '0 var(--space-5) var(--space-5) var(--space-5)'
   },
   header: {
-    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-    borderRadius: '0 0 30px 30px',
-    padding: '30px',
-    marginBottom: '30px',
-    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)'
+    background: 'linear-gradient(135deg, var(--primary-500) 0%, var(--state-complete) 100%)',
+    borderRadius: '0 0 var(--radius-3xl) var(--radius-3xl)',
+    padding: 'var(--space-8)',
+    marginBottom: 'var(--space-8)',
+    boxShadow: 'var(--shadow-lg)'
   },
   headerTop: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '24px',
+    marginBottom: 'var(--space-6)',
     flexWrap: 'wrap',
-    gap: '20px'
+    gap: 'var(--space-5)'
   },
   logoSection: {
     display: 'flex',
     alignItems: 'center',
-    gap: '16px'
+    gap: 'var(--space-4)'
   },
   logo: {
-    fontSize: '48px',
+    fontSize: 'var(--text-5xl)',
     background: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: '16px',
+    borderRadius: 'var(--radius-xl)',
     width: '70px',
     height: '70px',
     display: 'flex',
@@ -295,107 +295,107 @@ const styles = {
   },
   title: {
     margin: 0,
-    fontSize: '28px',
-    fontWeight: '700',
+    fontSize: 'var(--text-3xl)',
+    fontWeight: 'var(--font-bold)',
     color: 'white',
     letterSpacing: '-0.5px'
   },
   tagline: {
-    margin: '4px 0 0 0',
-    fontSize: '14px',
+    margin: 'var(--space-1) 0 0 0',
+    fontSize: 'var(--text-sm)',
     color: 'rgba(255, 255, 255, 0.8)',
-    fontWeight: '400'
+    fontWeight: 'var(--font-regular)'
   },
   connectionCard: {
     background: 'rgba(255, 255, 255, 0.15)',
     backdropFilter: 'blur(10px)',
-    borderRadius: '16px',
-    padding: '16px 20px',
+    borderRadius: 'var(--radius-xl)',
+    padding: 'var(--space-4) var(--space-5)',
     display: 'flex',
     alignItems: 'center',
-    gap: '20px',
+    gap: 'var(--space-5)',
     border: '1px solid rgba(255, 255, 255, 0.2)'
   },
   connectionIndicator: {
     display: 'flex',
     alignItems: 'center',
-    gap: '12px'
+    gap: 'var(--space-3)'
   },
   statusDot: {
-    width: '12px',
-    height: '12px',
+    width: 'var(--space-3)',
+    height: 'var(--space-3)',
     borderRadius: '50%',
     boxShadow: '0 0 10px currentColor'
   },
   connectionLabel: {
-    fontSize: '14px',
-    fontWeight: '600',
+    fontSize: 'var(--text-sm)',
+    fontWeight: 'var(--font-semibold)',
     color: 'white'
   },
   connectionDetail: {
-    fontSize: '12px',
+    fontSize: 'var(--text-xs)',
     color: 'rgba(255, 255, 255, 0.7)',
-    marginTop: '2px'
+    marginTop: 'var(--space-1)'
   },
   connectionButton: {
-    padding: '10px 20px',
+    padding: 'var(--space-2) var(--space-5)',
     border: 'none',
-    borderRadius: '10px',
+    borderRadius: 'var(--radius-md)',
     color: 'white',
-    fontWeight: '600',
-    fontSize: '14px',
+    fontWeight: 'var(--font-semibold)',
+    fontSize: 'var(--text-sm)',
     cursor: 'pointer',
-    transition: 'all 0.3s ease',
-    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)'
+    transition: 'all var(--transition-slow) ease',
+    boxShadow: 'var(--shadow-md)'
   },
   navigationTabs: {
     display: 'flex',
-    gap: '8px',
+    gap: 'var(--space-2)',
     background: 'rgba(0, 0, 0, 0.1)',
-    borderRadius: '12px',
-    padding: '4px'
+    borderRadius: 'var(--radius-lg)',
+    padding: 'var(--space-1)'
   },
   tabButton: {
     flex: 1,
-    padding: '12px 24px',
+    padding: 'var(--space-3) var(--space-6)',
     background: 'transparent',
     border: 'none',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius-md)',
     color: 'rgba(255, 255, 255, 0.7)',
-    fontSize: '16px',
-    fontWeight: '600',
+    fontSize: 'var(--text-base)',
+    fontWeight: 'var(--font-semibold)',
     cursor: 'pointer',
-    transition: 'all 0.3s ease',
+    transition: 'all var(--transition-slow) ease',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: '8px',
+    gap: 'var(--space-2)',
     position: 'relative'
   },
   activeTab: {
     background: 'rgba(255, 255, 255, 0.2)',
     color: 'white',
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+    boxShadow: 'var(--shadow-sm)'
   },
   tabIcon: {
-    fontSize: '20px'
+    fontSize: 'var(--text-xl)'
   },
   badge: {
-    background: '#ef4444',
+    background: 'var(--error)',
     color: 'white',
-    fontSize: '11px',
-    fontWeight: '700',
-    padding: '2px 6px',
-    borderRadius: '10px',
+    fontSize: 'var(--text-xs)',
+    fontWeight: 'var(--font-bold)',
+    padding: 'var(--space-1) var(--space-2)',
+    borderRadius: 'var(--radius-md)',
     minWidth: '18px',
     textAlign: 'center',
-    marginLeft: '4px'
+    marginLeft: 'var(--space-1)'
   },
   connectionStatus: {
     display: 'flex',
     alignItems: 'center',
-    gap: '10px',
-    marginBottom: '20px',
+    gap: 'var(--space-3)',
+    marginBottom: 'var(--space-5)',
     padding: '10px',
     backgroundColor: '#f8f9fa',
     borderRadius: '8px'

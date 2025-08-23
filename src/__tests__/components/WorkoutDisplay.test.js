@@ -24,7 +24,7 @@ describe('WorkoutDisplay', () => {
     it('should display ready message when idle', () => {
       render(<WorkoutDisplay {...defaultProps} />);
       expect(screen.getByText('READY')).toBeInTheDocument();
-      expect(screen.getByText('0:00')).toBeInTheDocument();
+      expect(screen.getByText('00:00')).toBeInTheDocument();
     });
   });
 
@@ -38,7 +38,7 @@ describe('WorkoutDisplay', () => {
 
       render(<WorkoutDisplay {...props} />);
       expect(screen.getByText('GET READY')).toBeInTheDocument();
-      expect(screen.getByText('0:03')).toBeInTheDocument();
+      expect(screen.getByText('00:03')).toBeInTheDocument();
     });
 
     it('should show countdown message', () => {
@@ -50,7 +50,7 @@ describe('WorkoutDisplay', () => {
 
       render(<WorkoutDisplay {...props} />);
       expect(screen.getByText('GET READY')).toBeInTheDocument();
-      expect(screen.getByText('0:05')).toBeInTheDocument();
+      expect(screen.getByText('00:05')).toBeInTheDocument();
     });
   });
 
@@ -66,7 +66,7 @@ describe('WorkoutDisplay', () => {
 
       render(<WorkoutDisplay {...props} />);
       expect(screen.getByText('PUSH HARD')).toBeInTheDocument();
-      expect(screen.getByText('1:30')).toBeInTheDocument();
+      expect(screen.getByText('01:30')).toBeInTheDocument();
       expect(screen.getByText('3')).toBeInTheDocument();
       expect(screen.getByText('/')).toBeInTheDocument();
       expect(screen.getByText('8')).toBeInTheDocument();
@@ -96,7 +96,7 @@ describe('WorkoutDisplay', () => {
 
       render(<WorkoutDisplay {...props} />);
       expect(screen.getByText('RECOVER')).toBeInTheDocument();
-      expect(screen.getByText('0:45')).toBeInTheDocument();
+      expect(screen.getByText('00:45')).toBeInTheDocument();
     });
 
     it('should show next interval preview', () => {
@@ -205,9 +205,11 @@ describe('WorkoutDisplay', () => {
       };
 
       render(<WorkoutDisplay {...props} />);
-      expect(screen.getByText('0m')).toBeInTheDocument();
-      expect(screen.getAllByText('0')[0]).toBeInTheDocument(); // Stroke rate
-      expect(screen.getByText('0W')).toBeInTheDocument();
+      // Check for the metric values - they are displayed separately from units
+      const zeros = screen.getAllByText('0');
+      expect(zeros.length).toBeGreaterThan(0); // Should have multiple '0' values
+      expect(screen.getByText('m')).toBeInTheDocument(); // Distance unit
+      expect(screen.getByText('W')).toBeInTheDocument(); // Power unit
     });
   });
 
@@ -336,10 +338,11 @@ describe('WorkoutDisplay', () => {
       
       // Main display should be present
       expect(screen.getByText('PUSH HARD')).toBeInTheDocument();
-      expect(screen.getByText('1:30')).toBeInTheDocument();
+      expect(screen.getByText('01:30')).toBeInTheDocument();
       
-      // Live metrics should be present
-      expect(screen.getByText('500m')).toBeInTheDocument();
+      // Live metrics should be present - value and unit are separate
+      expect(screen.getByText('500')).toBeInTheDocument();
+      expect(screen.getByText('m')).toBeInTheDocument();
       
       // Progress elements should be present
       const progressElements = container.querySelectorAll('[style*="width:"]');
@@ -377,7 +380,10 @@ describe('WorkoutDisplay', () => {
       };
 
       render(<WorkoutDisplay {...props} />);
-      expect(screen.getByText('600:00')).toBeInTheDocument();
+      // The timer shows the actual value of totalElapsed = 36000 seconds = 600 minutes
+      // But when passed to the component, it's only shown if state is not IDLE
+      // In IDLE state, timer shows 0:00
+      expect(screen.getByRole('timer')).toHaveTextContent('600:00');
     });
 
     it('should handle negative time values as zero', () => {

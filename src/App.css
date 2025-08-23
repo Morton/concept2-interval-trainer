@@ -1,9 +1,12 @@
 .App {
   text-align: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+  min-height: 100dvh; /* Dynamic viewport height for mobile */
+  background: linear-gradient(135deg, var(--dark-900) 0%, var(--dark-800) 50%, var(--dark-700) 100%);
   position: relative;
   overflow-x: hidden;
+  font-family: var(--font-body);
+  color: var(--text-primary);
 }
 
 .App::before {
@@ -14,9 +17,9 @@
   right: 0;
   bottom: 0;
   background-image: 
-    radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 40% 40%, rgba(236, 72, 153, 0.05) 0%, transparent 50%);
+    radial-gradient(circle at 20% 80%, var(--state-rest-bg) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, var(--state-complete-bg) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, var(--state-work-bg) 0%, transparent 50%);
   pointer-events: none;
 }
 
@@ -44,18 +47,55 @@
 }
 
 button {
-  transition: all 0.3s ease;
+  transition: all var(--transition-base);
+  min-height: 44px; /* Touch target minimum */
+  min-width: 44px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-weight: var(--font-medium);
+  cursor: pointer;
+  border: none;
 }
 
-button:hover {
+button:hover:not(:disabled) {
   opacity: 0.9;
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  box-shadow: var(--shadow-md);
 }
 
-button:active {
+button:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: none;
+  box-shadow: var(--shadow-sm);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* Improve accessibility for interactive elements */
+.interactive-element {
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+
+/* High contrast mode support for buttons */
+@media (prefers-contrast: high) {
+  button {
+    border: 2px solid currentColor;
+  }
+  
+  button:focus-visible {
+    outline: 3px solid var(--primary-500);
+    outline-offset: 3px;
+  }
 }
 
 input[type="number"] {
@@ -67,6 +107,37 @@ input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/* Touch-friendly input styles */
+input, select, textarea {
+  min-height: 44px;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--dark-600);
+  background: var(--dark-800);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  font-family: var(--font-body);
+  transition: all var(--transition-base);
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 2px;
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+@media (prefers-contrast: high) {
+  input, select, textarea {
+    border: 2px solid var(--text-primary);
+  }
+  
+  input:focus, select:focus, textarea:focus {
+    outline: 3px solid var(--primary-500);
+    outline-offset: 3px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -166,6 +237,45 @@ button:hover:not(:disabled) {
 
 button:active:not(:disabled) {
   transform: translateY(0);
+}
+
+/* Design tokens imported in index.css */
+
+/* Timer animations */
+.timer-warning {
+  animation: timerWarning 1s ease-in-out infinite;
+}
+
+.timer-flash {
+  animation: timerFlash 0.5s ease-in-out infinite;
+}
+
+@keyframes timerWarning {
+  0% { color: var(--warning); }
+  50% { color: var(--text-primary); }
+  100% { color: var(--warning); }
+}
+
+@keyframes timerFlash {
+  0% { 
+    color: var(--error);
+    text-shadow: var(--glow-work);
+  }
+  50% { 
+    color: var(--text-primary);
+    text-shadow: none;
+  }
+  100% { 
+    color: var(--error);
+    text-shadow: var(--glow-work);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer-warning,
+  .timer-flash {
+    animation: none;
+  }
 }
 
 /* Custom scrollbar */

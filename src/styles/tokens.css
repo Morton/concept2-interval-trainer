@@ -1,0 +1,290 @@
+/* Concept2 PM5 Interval Trainer - Design Tokens */
+/* Based on DESIGN_SYSTEM.md specifications */
+
+:root {
+  /* ===== COLOR PALETTE ===== */
+  
+  /* Brand Primary - Electric Blue */
+  --primary-400: #60a5fa;
+  --primary-500: #3b82f6;  /* Main brand color */
+  --primary-600: #2563eb;  /* Hover states */
+  --primary-700: #1d4ed8;  /* Active states */
+  
+  /* Dark Theme Base */
+  --dark-900: #0f172a;     /* Background primary */
+  --dark-800: #1e293b;     /* Background secondary */
+  --dark-700: #334155;     /* Surface */
+  --dark-600: #475569;     /* Borders */
+  --dark-500: #64748b;     /* Disabled elements */
+  --dark-400: #94a3b8;     /* Muted text */
+  --dark-300: #cbd5e1;     /* Secondary text */
+  --dark-200: #e2e8f0;     /* Subtle text */
+  --dark-100: #f1f5f9;     /* Light backgrounds */
+  
+  /* Text Colors */
+  --text-primary: #f8fafc;    /* High contrast white */
+  --text-secondary: #e2e8f0;  /* Medium contrast */
+  --text-muted: #94a3b8;      /* Low contrast */
+  --text-inverse: #1e293b;    /* Dark text on light backgrounds */
+  
+  /* Workout States */
+  --state-work: #ef4444;      /* Red - High intensity */
+  --state-work-bg: rgba(239, 68, 68, 0.1);
+  --state-work-glow: rgba(239, 68, 68, 0.6);
+  
+  --state-rest: #10b981;      /* Green - Recovery */
+  --state-rest-bg: rgba(16, 185, 129, 0.1);
+  --state-rest-glow: rgba(16, 185, 129, 0.5);
+  
+  --state-ready: #f59e0b;     /* Amber - Preparation */
+  --state-ready-bg: rgba(245, 158, 11, 0.1);
+  --state-ready-glow: rgba(245, 158, 11, 0.5);
+  
+  --state-complete: #8b5cf6;  /* Purple - Achievement */
+  --state-complete-bg: rgba(139, 92, 246, 0.1);
+  --state-complete-glow: rgba(139, 92, 246, 0.5);
+  
+  --state-paused: #6b7280;    /* Gray - Inactive */
+  --state-paused-bg: rgba(107, 114, 128, 0.1);
+  
+  /* Feedback Colors */
+  --success: #22c55e;         /* Positive actions */
+  --success-bg: rgba(34, 197, 94, 0.1);
+  
+  --warning: #f59e0b;         /* Attention needed */
+  --warning-bg: rgba(245, 158, 11, 0.1);
+  
+  --error: #ef4444;           /* Errors/stops */
+  --error-bg: rgba(239, 68, 68, 0.1);
+  
+  --info: #3b82f6;            /* Information */
+  --info-bg: rgba(59, 130, 246, 0.1);
+  
+  /* ===== TYPOGRAPHY ===== */
+  
+  /* Font Families */
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", roboto, "Helvetica Neue", arial, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", roboto, "Helvetica Neue", arial, sans-serif;
+  --font-mono: "SF Mono", "Monaco", "Inconsolata", "Roboto Mono", "Consolas", "Courier New", monospace;
+  
+  /* Font Weights */
+  --font-light: 300;
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+  --font-black: 900;
+  
+  /* Typography Scale */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+  --text-5xl: 48px;
+  --text-6xl: 60px;
+  
+  /* Display Typography (Workout Metrics) */
+  --text-display-sm: 36px;    /* Supporting metrics */
+  --text-display-md: 48px;    /* Secondary metrics */
+  --text-display-lg: 60px;    /* Primary metrics */
+  --text-display-xl: 72px;    /* Main timer */
+  --text-display-2xl: 84px;   /* Hero numbers */
+  
+  /* Line Heights */
+  --leading-none: 1;
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+  
+  /* ===== SPACING SYSTEM (8px grid) ===== */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-11: 44px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+  
+  /* ===== BORDER RADIUS ===== */
+  --radius-none: 0px;
+  --radius-sm: 4px;      /* Small elements */
+  --radius-md: 8px;      /* Cards, buttons */
+  --radius-lg: 12px;     /* Large cards */
+  --radius-xl: 16px;     /* Modals */
+  --radius-2xl: 24px;    /* Hero sections */
+  --radius-3xl: 30px;    /* Large panels */
+  --radius-full: 9999px; /* Pills, circles */
+  
+  /* ===== SHADOWS & ELEVATION ===== */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.2);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.3);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.5);
+  
+  /* Glow Effects */
+  --glow-primary: 0 0 20px rgba(59, 130, 246, 0.5);
+  --glow-work: 0 0 30px rgba(239, 68, 68, 0.6);
+  --glow-rest: 0 0 25px rgba(16, 185, 129, 0.5);
+  --glow-ready: 0 0 25px rgba(245, 158, 11, 0.5);
+  
+  /* ===== ANIMATIONS & TRANSITIONS ===== */
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 300ms ease;
+  --transition-slower: 500ms ease;
+  
+  /* Animation Curves */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  
+  /* ===== GRID SYSTEM ===== */
+  --grid-cols-12: repeat(12, minmax(0, 1fr));
+  --grid-gap: var(--space-4);
+  --grid-gap-lg: var(--space-6);
+  
+  /* Container Sizes */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+  
+  /* ===== Z-INDEX SCALE ===== */
+  --z-base: 0;
+  --z-dropdown: 10;
+  --z-sticky: 20;
+  --z-fixed: 30;
+  --z-modal-backdrop: 40;
+  --z-modal: 50;
+  --z-popover: 60;
+  --z-tooltip: 70;
+  --z-toast: 80;
+  --z-max: 9999;
+}
+
+/* ===== RESPONSIVE BREAKPOINTS ===== */
+
+/* Mobile Landscape (Phones) */
+@media (max-width: 767px) and (orientation: landscape) {
+  :root {
+    /* Adjust spacing for smaller screens */
+    --space-base: 12px;
+    --text-display-xl: 60px;
+    --text-display-2xl: 72px;
+  }
+}
+
+/* Tablet Landscape (Primary target) */
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+  :root {
+    /* Optimal sizing for tablet landscape */
+    --space-base: 16px;
+    --text-display-xl: 72px;
+    --text-display-2xl: 84px;
+  }
+}
+
+/* Large Tablet/Desktop */
+@media (min-width: 1025px) {
+  :root {
+    /* Larger sizing for desktop */
+    --space-base: 20px;
+    --text-display-xl: 84px;
+    --text-display-2xl: 96px;
+  }
+}
+
+/* ===== ACCESSIBILITY ===== */
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  :root {
+    --text-primary: #ffffff;
+    --text-secondary: #e0e0e0;
+    --dark-900: #000000;
+    --dark-800: #1a1a1a;
+    
+    /* Increase contrast for state colors */
+    --state-work: #ff0000;
+    --state-rest: #00ff00;
+    --state-ready: #ffaa00;
+    --state-complete: #aa00ff;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+    --transition-base: 0ms;
+    --transition-slow: 0ms;
+    --transition-slower: 0ms;
+  }
+}
+
+/* ===== TOUCH TARGETS ===== */
+
+/* Minimum touch target sizes for mobile/tablet */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.touch-target-large {
+  min-height: 56px;
+  min-width: 56px;
+}
+
+/* ===== UTILITY CLASSES ===== */
+
+/* Typography utilities */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layout utilities */
+.container {
+  max-width: var(--container-xl);
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+}
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: var(--grid-cols-12);
+  gap: var(--grid-gap);
+}
+
+/* Safe area support for mobile devices */
+.safe-area {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
