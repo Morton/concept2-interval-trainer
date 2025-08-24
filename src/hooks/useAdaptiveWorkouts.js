@@ -7,13 +7,26 @@ export function useAdaptiveWorkouts(workoutHistory) {
   const [isAnalyzing, setIsAnalyzing] = useState(true);
 
   useEffect(() => {
-    if (workoutHistory) {
-      setIsAnalyzing(true);
-      
+    // Always create generator, even with empty history
+    setIsAnalyzing(true);
+    
+    try {
       // Create generator and analyze performance
-      const workoutGen = new AdaptiveWorkoutGenerator(workoutHistory);
+      // AdaptiveWorkoutGenerator handles empty history with defaults
+      const workoutGen = new AdaptiveWorkoutGenerator(workoutHistory || []);
       setGenerator(workoutGen);
       setAnalytics(workoutGen.analytics.analytics);
+      setIsAnalyzing(false);
+    } catch (error) {
+      console.error('[useAdaptiveWorkouts] Error creating generator:', error);
+      // Create a generator with empty history as fallback
+      try {
+        const workoutGen = new AdaptiveWorkoutGenerator([]);
+        setGenerator(workoutGen);
+        setAnalytics(workoutGen.analytics.analytics);
+      } catch (fallbackError) {
+        console.error('[useAdaptiveWorkouts] Fallback generator also failed:', fallbackError);
+      }
       setIsAnalyzing(false);
     }
   }, [workoutHistory]);
@@ -122,7 +135,7 @@ export function useAdaptiveWorkouts(workoutHistory) {
     // State
     isReady: !isAnalyzing && generator !== null,
     isAnalyzing,
-    hasHistory: workoutHistory && workoutHistory.length > 0,
+    hasHistory: Array.isArray(workoutHistory) && workoutHistory.length > 0,
     
     // Raw data (for debugging/advanced use)
     analytics,
