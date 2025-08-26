@@ -9,6 +9,10 @@ import WorkoutHistory from "./WorkoutHistory";
 import EnhancedMetrics from "./components/EnhancedMetrics";
 import WorkoutDisplay from "./components/WorkoutDisplay";
 import CoachingFeedback from "./components/CoachingFeedback";
+import HeartRateMonitor from "./components/HeartRateMonitor";
+import UnifiedHeartRateDisplay from "./components/UnifiedHeartRateDisplay";
+import { useAppleWatchHeartRate } from "./useAppleWatchHeartRate";
+import { useHeartRateManager } from "./useHeartRateManager";
 
 export default function Concept2Monitor() {
   const { connected, connect, disconnect, rowData } = useConcept2Bluetooth();
@@ -16,10 +20,15 @@ export default function Concept2Monitor() {
   const [showConfig, setShowConfig] = useState(true);
   const [showHistory, setShowHistory] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
+  const [showDevices, setShowDevices] = useState(false);
   
   const timer = useIntervalTimer(workoutConfig, rowData, connected);
   useAudioAlerts(timer.state, timer.timeRemaining);
   const workoutHistory = useWorkoutHistory();
+  
+  // Heart rate management
+  const appleWatch = useAppleWatchHeartRate();
+  const heartRateManager = useHeartRateManager(rowData, appleWatch);
 
   // Track interval start distance and metrics
   const intervalStartDistanceRef = useRef(0);
@@ -153,17 +162,17 @@ export default function Concept2Monitor() {
 
         <nav style={styles.navigationTabs}>
           <button 
-            onClick={() => { setShowHistory(false); setShowConfig(true); }}
+            onClick={() => { setShowHistory(false); setShowConfig(true); setShowDevices(false); }}
             style={{
               ...styles.tabButton,
-              ...(showConfig && !showHistory ? styles.activeTab : {})
+              ...(showConfig && !showHistory && !showDevices ? styles.activeTab : {})
             }}
           >
             <span style={styles.tabIcon}>💪</span>
             <span>Workout</span>
           </button>
           <button 
-            onClick={() => { setShowHistory(true); setShowConfig(false); }}
+            onClick={() => { setShowHistory(true); setShowConfig(false); setShowDevices(false); }}
             style={{
               ...styles.tabButton,
               ...(showHistory ? styles.activeTab : {})
@@ -175,11 +184,86 @@ export default function Concept2Monitor() {
               <span style={styles.badge}>{workoutHistory.history.length}</span>
             )}
           </button>
+          <button 
+            onClick={() => { setShowHistory(false); setShowConfig(false); setShowDevices(true); }}
+            style={{
+              ...styles.tabButton,
+              ...(showDevices ? styles.activeTab : {})
+            }}
+          >
+            <span style={styles.tabIcon}>📱</span>
+            <span>Devices</span>
+          </button>
         </nav>
       </header>
 
+      {/* Unified Heart Rate Display */}
+      <div style={{ padding: '0 var(--space-5)', marginBottom: 'var(--space-4)' }}>
+        <UnifiedHeartRateDisplay 
+          heartRateManager={heartRateManager}
+          compact={true} 
+          showSource={true}
+        />
+      </div>
+
       <div style={styles.content}>
-        {showHistory ? (
+        {showDevices ? (
+          <div>
+            <h2 style={{ color: 'var(--text-primary)', marginBottom: 'var(--space-6)' }}>Device Connections</h2>
+            <div style={{ display: 'grid', gap: 'var(--space-6)', maxWidth: '800px' }}>
+              {/* PM5 Rower Connection */}
+              <div>
+                <h3 style={{ color: 'var(--text-primary)', marginBottom: 'var(--space-4)' }}>Concept2 PM5 Rower</h3>
+                <div style={styles.connectionCard}>
+                  <div style={styles.connectionIndicator}>
+                    <div style={{
+                      ...styles.statusDot,
+                      backgroundColor: connected ? '#22c55e' : '#6b7280'
+                    }}></div>
+                    <div>
+                      <div style={styles.connectionLabel}>
+                        {connected ? 'PM5 Connected' : 'Not Connected'}
+                      </div>
+                      <div style={styles.connectionDetail}>
+                        {connected ? 'Ready to row' : 'Connect your rower to start training'}
+                      </div>
+                    </div>
+                  </div>
+                  <button 
+                    onClick={connected ? disconnect : connect} 
+                    style={{
+                      ...styles.connectionButton,
+                      backgroundColor: connected ? '#ef4444' : '#3b82f6'
+                    }}
+                  >
+                    {connected ? 'Disconnect' : 'Connect Rower'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Heart Rate Monitor */}
+              <div>
+                <h3 style={{ color: 'var(--text-primary)', marginBottom: 'var(--space-4)' }}>Apple Watch Heart Rate</h3>
+                <HeartRateMonitor 
+                  showConnectionButton={true}
+                  appleWatch={appleWatch}
+                />
+                
+                {/* Unified Heart Rate Status */}
+                <div style={{ marginTop: 'var(--space-4)' }}>
+                  <h4 style={{ color: 'var(--text-secondary)', marginBottom: 'var(--space-3)', fontSize: 'var(--text-sm)' }}>
+                    Active Heart Rate Source
+                  </h4>
+                  <UnifiedHeartRateDisplay 
+                    heartRateManager={heartRateManager}
+                    variant="tertiary"
+                    showSource={true}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : showHistory ? (
           <WorkoutHistory 
             history={workoutHistory.history}
             stats={workoutHistory.getStats()}
