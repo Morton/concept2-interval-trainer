@@ -85,65 +85,79 @@ const parseUInt16LE = (data, offset) => data[offset] + (data[offset + 1] << 8);
 const parseUInt24LE = (data, offset) => data[offset] + (data[offset + 1] << 8) + (data[offset + 2] << 16);
 
 function parseGeneralStatus(data) {
-  if (data.length < 19) return null;
-  return {
-    elapsedTimeSec: parseUInt24LE(data, 0) / 100,
-    distanceM: parseUInt24LE(data, 3) / 10,
-    workoutType: data[6],
-    intervalType: data[7],
-    workoutState: data[8],
-    rowingState: data[9],
-    strokeState: data[10],
-    totalWorkDistance: parseUInt24LE(data, 11) / 10,
-  };
+  // Remove strict length check - parse what we can
+  // if (data.length < 19) return null;
+  
+  // Safely parse with bounds checking
+  const result = {};
+  
+  if (data.length >= 3) result.elapsedTimeSec = parseUInt24LE(data, 0) / 100;
+  if (data.length >= 6) result.distanceM = parseUInt24LE(data, 3) / 10;
+  if (data.length >= 7) result.workoutType = data[6];
+  if (data.length >= 8) result.intervalType = data[7];
+  if (data.length >= 9) result.workoutState = data[8];
+  if (data.length >= 10) result.rowingState = data[9];
+  if (data.length >= 11) result.strokeState = data[10];
+  if (data.length >= 14) result.totalWorkDistance = parseUInt24LE(data, 11) / 10;
+  
+  return Object.keys(result).length > 0 ? result : null;
 }
 
 function parseAdditionalStatus1(data) {
-  // console.log("Parsing additional status 1 data:", data.length);
-  // if (data.length < 19) return null;
-  return {
-    elapsedTimeSec: parseUInt24LE(data, 0) / 100,
-    speedMS: parseUInt16LE(data, 3) / 1000,
-    strokeRateSPM: data[5],
-    heartRateBPM: data[6] === 255 ? null : data[6],
-    currentPaceSecPer500m: parseUInt16LE(data, 7) / 100,
-    averagePaceSecPer500m: parseUInt16LE(data, 9) / 100,
-    restDistanceM: parseUInt16LE(data, 11) / 10,
-    restTimeSec: parseUInt24LE(data, 13) / 100,
-    averagePowerWatt: parseUInt16LE(data, 16),
-    ergMachineType: data[18],
-  };
+  // Remove strict length check - parse what we can
+  console.log("Parsing additional status 1 data, length:", data.length);
+  
+  const result = {};
+  
+  if (data.length >= 3) result.elapsedTimeSec = parseUInt24LE(data, 0) / 100;
+  if (data.length >= 5) result.speedMS = parseUInt16LE(data, 3) / 1000;
+  if (data.length >= 6) result.strokeRateSPM = data[5];
+  if (data.length >= 7) result.heartRateBPM = data[6] === 255 ? null : data[6];
+  if (data.length >= 9) result.currentPaceSecPer500m = parseUInt16LE(data, 7) / 100;
+  if (data.length >= 11) result.averagePaceSecPer500m = parseUInt16LE(data, 9) / 100;
+  if (data.length >= 13) result.restDistanceM = parseUInt16LE(data, 11) / 10;
+  if (data.length >= 16) result.restTimeSec = parseUInt24LE(data, 13) / 100;
+  if (data.length >= 18) result.averagePowerWatt = parseUInt16LE(data, 16);
+  if (data.length >= 19) result.ergMachineType = data[18];
+  
+  return Object.keys(result).length > 0 ? result : null;
 }
 
 function parseAdditionalStatus2(data) {
-  // console.log("Parsing additional status 2 data:", data.length);
-  if (data.length < 18) return null;
-  return {
-    elapsedTimeSec: parseUInt24LE(data, 0) / 100,
-    intervalCount: data[3],
-    totalCalories: parseUInt16LE(data, 4),
-    splitAvgPaceSecPer500m: parseUInt16LE(data, 6) / 100,
-    splitAvgPowerWatt: parseUInt16LE(data, 8),
-    splitAvgCaloriesPerHr: parseUInt16LE(data, 10),
-    lastSplitTimeSec: parseUInt24LE(data, 12) / 10,
-    lastSplitDistanceM: parseUInt24LE(data, 15),
-  };
+  // Remove strict length check - parse what we can
+  // if (data.length < 18) return null;
+  
+  const result = {};
+  
+  if (data.length >= 3) result.elapsedTimeSec = parseUInt24LE(data, 0) / 100;
+  if (data.length >= 4) result.intervalCount = data[3];
+  if (data.length >= 6) result.totalCalories = parseUInt16LE(data, 4);
+  if (data.length >= 8) result.splitAvgPaceSecPer500m = parseUInt16LE(data, 6) / 100;
+  if (data.length >= 10) result.splitAvgPowerWatt = parseUInt16LE(data, 8);
+  if (data.length >= 12) result.splitAvgCaloriesPerHr = parseUInt16LE(data, 10);
+  if (data.length >= 15) result.lastSplitTimeSec = parseUInt24LE(data, 12) / 10;
+  if (data.length >= 18) result.lastSplitDistanceM = parseUInt24LE(data, 15);
+  
+  return Object.keys(result).length > 0 ? result : null;
 }
 
 function parseStrokeData(data) {
-  if (data.length < 18) return null;
+  // Remove strict length check - parse what we can
+  // if (data.length < 18) return null;
 
-  return {
-    elapsedTimeSec: parseUInt24LE(data, 0) / 100,
-    distanceM: parseUInt24LE(data, 3) / 10,
-    driveLengthM: data[6] / 100,
-    driveTimeSec: data[7] / 100,
-    strokeRecoveryTimeSec: parseUInt16LE(data, 8) / 100,
-    strokeDistanceM: parseUInt16LE(data, 10) / 100,
-    peakDriveForceLbs: parseUInt16LE(data, 12) / 10,
-    avgDriveForceLbs: parseUInt16LE(data, 14) / 10,
-    strokeCount: parseUInt16LE(data, 16),
-  };
+  const result = {};
+  
+  if (data.length >= 3) result.elapsedTimeSec = parseUInt24LE(data, 0) / 100;
+  if (data.length >= 6) result.distanceM = parseUInt24LE(data, 3) / 10;
+  if (data.length >= 7) result.driveLengthM = data[6] / 100;
+  if (data.length >= 8) result.driveTimeSec = data[7] / 100;
+  if (data.length >= 10) result.strokeRecoveryTimeSec = parseUInt16LE(data, 8) / 100;
+  if (data.length >= 12) result.strokeDistanceM = parseUInt16LE(data, 10) / 100;
+  if (data.length >= 14) result.peakDriveForceLbs = parseUInt16LE(data, 12) / 10;
+  if (data.length >= 16) result.avgDriveForceLbs = parseUInt16LE(data, 14) / 10;
+  if (data.length >= 18) result.strokeCount = parseUInt16LE(data, 16);
+  
+  return Object.keys(result).length > 0 ? result : null;
 }
 
 function parseAdditionalStrokeData(data) {
@@ -161,59 +175,66 @@ function parseAdditionalStrokeData(data) {
 }
 
 function parseSplitIntervalData(data) {
-  if (data.length < 18) return null;
+  // Remove strict length check - parse what we can
+  // if (data.length < 18) return null;
 
-  return {
-    elapsedTimeSec: parseUInt24LE(data, 0) / 100,
-    distanceM: parseUInt24LE(data, 3) / 10,
-    splitIntervalTimeSec: parseUInt24LE(data, 6) / 10,
-    splitIntervalDistanceM: parseUInt24LE(data, 9),
-    intervalRestTimeSec: parseUInt16LE(data, 12),
-    intervalRestDistanceM: parseUInt16LE(data, 14),
-    splitIntervalType: data[16],
-    splitIntervalNumber: data[17],
-  };
+  const result = {};
+  
+  if (data.length >= 3) result.elapsedTimeSec = parseUInt24LE(data, 0) / 100;
+  if (data.length >= 6) result.distanceM = parseUInt24LE(data, 3) / 10;
+  if (data.length >= 9) result.splitIntervalTimeSec = parseUInt24LE(data, 6) / 10;
+  if (data.length >= 12) result.splitIntervalDistanceM = parseUInt24LE(data, 9);
+  if (data.length >= 14) result.intervalRestTimeSec = parseUInt16LE(data, 12);
+  if (data.length >= 16) result.intervalRestDistanceM = parseUInt16LE(data, 14);
+  if (data.length >= 17) result.splitIntervalType = data[16];
+  if (data.length >= 18) result.splitIntervalNumber = data[17];
+  
+  return Object.keys(result).length > 0 ? result : null;
 }
 
 function parseAdditionalSplitIntervalData(data) {
-  if (data.length < 18) return null;
+  // Remove strict length check - parse what we can
+  // if (data.length < 18) return null;
 
-  return {
-    elapsedTimeSec: parseUInt24LE(data, 0) / 100,
-    splitAvgStrokeRateSPM: data[3],
-    splitIntervalWorkHeartRate: data[4],
-    splitIntervalRestHeartRate: data[5],
-    splitAvgPaceSecPer500m: parseUInt16LE(data, 6) / 10,
-    splitTotalCalories: parseUInt16LE(data, 8),
-    splitAvgCaloriesPerHr: parseUInt16LE(data, 10),
-    splitIntervalSpeedMS: parseUInt16LE(data, 12) / 1000,
-    splitIntervalPowerWatt: parseUInt16LE(data, 14),
-    splitAvgDragFactor: data[16],
-    splitIntervalNumber: data[17],
-  };
+  const result = {};
+  
+  if (data.length >= 3) result.elapsedTimeSec = parseUInt24LE(data, 0) / 100;
+  if (data.length >= 4) result.splitAvgStrokeRateSPM = data[3];
+  if (data.length >= 5) result.splitIntervalWorkHeartRate = data[4];
+  if (data.length >= 6) result.splitIntervalRestHeartRate = data[5];
+  if (data.length >= 8) result.splitAvgPaceSecPer500m = parseUInt16LE(data, 6) / 10;
+  if (data.length >= 10) result.splitTotalCalories = parseUInt16LE(data, 8);
+  if (data.length >= 12) result.splitAvgCaloriesPerHr = parseUInt16LE(data, 10);
+  if (data.length >= 14) result.splitIntervalSpeedMS = parseUInt16LE(data, 12) / 1000;
+  if (data.length >= 16) result.splitIntervalPowerWatt = parseUInt16LE(data, 14);
+  if (data.length >= 17) result.splitAvgDragFactor = data[16];
+  if (data.length >= 18) result.splitIntervalNumber = data[17];
+  
+  return Object.keys(result).length > 0 ? result : null;
 }
 
 function parseEndOfWorkoutSummary(data) {
-  if (data.length < 18) return null;
+  // Remove strict length check - parse what we can
+  // if (data.length < 18) return null;
 
-  const workoutType = data[16];
+  const result = {};
 
-  return {
-    logEntryDateLo: data[0],
-    logEntryDateHi: data[1],
-    logEntryTimeLo: data[2],
-    logEntryTimeHi: data[3],
-    elapsedTimeSec: parseUInt24LE(data, 4) / 100,
-    distanceM: parseUInt24LE(data, 7) / 10,
-    averageStrokeRateSPM: data[10],
-    endingHeartRateBPM: data[11],
-    averageHeartRateBPM: data[12],
-    minHeartRateBPM: data[13],
-    maxHeartRateBPM: data[14],
-    averageDragFactor: data[15],
-    recoveryHeartRateBPM: data[17], // note: see spec about zero meaning invalid
-    workoutType,
-  };
+  if (data.length >= 1) result.logEntryDateLo = data[0];
+  if (data.length >= 2) result.logEntryDateHi = data[1];
+  if (data.length >= 3) result.logEntryTimeLo = data[2];
+  if (data.length >= 4) result.logEntryTimeHi = data[3];
+  if (data.length >= 7) result.elapsedTimeSec = parseUInt24LE(data, 4) / 100;
+  if (data.length >= 10) result.distanceM = parseUInt24LE(data, 7) / 10;
+  if (data.length >= 11) result.averageStrokeRateSPM = data[10];
+  if (data.length >= 12) result.endingHeartRateBPM = data[11];
+  if (data.length >= 13) result.averageHeartRateBPM = data[12];
+  if (data.length >= 14) result.minHeartRateBPM = data[13];
+  if (data.length >= 15) result.maxHeartRateBPM = data[14];
+  if (data.length >= 16) result.averageDragFactor = data[15];
+  if (data.length >= 17) result.workoutType = data[16];
+  if (data.length >= 18) result.recoveryHeartRateBPM = data[17]; // note: see spec about zero meaning invalid
+  
+  return Object.keys(result).length > 0 ? result : null;
 }
 
 export function useConcept2Bluetooth() {
